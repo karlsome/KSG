@@ -7444,7 +7444,7 @@ async function computeVariablesForCompany(company) {
             quality = rt.quality || 'Unknown';
             dataTimestamp = rt.sourceTimestamp || rt.updatedAt;
         } else {
-            dataTimestamp = datapoint.discoveredAt || datapoint.updatedAt;
+            dataTimestamp = datapoint.updatedAt || datapoint.discoveredAt;
         }
         if (dataTimestamp) {
             const ts = new Date(dataTimestamp);
@@ -8716,6 +8716,7 @@ app.get('/api/deviceInfo/:deviceId/opcua-data', async (req, res) => {
                         value: 1,
                         currentValue: 1,
                         discoveredAt: 1,
+                        updatedAt: 1,
                         createdAt: 1,
                         namespace: 1
                     }
@@ -8742,7 +8743,7 @@ app.get('/api/deviceInfo/:deviceId/opcua-data', async (req, res) => {
                 opcNodeId: node.opcNodeId,
                 dataType: node.dataType || node.type,
                 value: value,
-                timestamp: node.discoveredAt || node.createdAt,
+                timestamp: node.updatedAt || node.discoveredAt || node.createdAt,
                 namespace: node.namespace
             };
         });
@@ -9002,7 +9003,7 @@ app.get('/api/opcua/discovered-arrays', async (req, res) => {
             datapointId: node._id.toString(),
             value: node.value || [],
             quality: 'Good',
-            timestamp: node.discoveredAt,
+            timestamp: node.updatedAt || node.discoveredAt,
             equipmentId: node.raspberryId
         }));
         
@@ -9970,7 +9971,7 @@ app.get('/api/opcua/variables/values', async (req, res) => {
                                 }
                             } else {
                                 // Fallback to discovered node timestamp
-                                dataTimestamp = datapoint.discoveredAt || datapoint.updatedAt;
+                                dataTimestamp = datapoint.updatedAt || datapoint.discoveredAt;
                                 quality = 'Unknown';
                                 if (dataTimestamp) {
                                     const timestampDate = new Date(dataTimestamp);
@@ -10045,7 +10046,7 @@ app.get('/api/opcua/variables/values', async (req, res) => {
                                     sourceTimestamps.push(realtimeData.sourceTimestamp || realtimeData.updatedAt);
                                 } else {
                                     sourceQualities.push('Unknown');
-                                    sourceTimestamps.push(datapoint.discoveredAt || datapoint.updatedAt);
+                                    sourceTimestamps.push(datapoint.updatedAt || datapoint.discoveredAt);
                                 }
                             }
                         }
