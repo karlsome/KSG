@@ -7516,7 +7516,7 @@ async function computeVariablesForCompany(company) {
             quality = rt.quality || 'Unknown';
             dataTimestamp = rt.sourceTimestamp || rt.updatedAt;
         } else {
-            dataTimestamp = datapoint.discoveredAt || datapoint.updatedAt;
+            dataTimestamp = datapoint.updatedAt || datapoint.discoveredAt;
         }
         if (dataTimestamp) {
             const ts = new Date(dataTimestamp);
@@ -7659,6 +7659,44 @@ io.on('connection', (socket) => {
         }
     });
     
+    // 🩺 Tablet diagnostics → Render log. Search Render logs for "[TABLET-DIAG]"
+    // (or "[TABLET-DIAG] <tablet name>") to follow one tablet's 作業数 decisions.
+    // Rate-limited per socket so a misbehaving tablet cannot flood the log.
+    socket.on('tablet_diag', (payload) => {
+        try {
+            const now = Date.now();
+            if (!socket.diagWindowStart || now - socket.diagWindowStart > 60000) {
+                if (socket.diagDropped) {
+                    console.log(`🩺 [TABLET-DIAG] ${socket.diagLastTablet || socket.id} rate_limited dropped=${socket.diagDropped}`);
+                }
+                socket.diagWindowStart = now;
+                socket.diagCount = 0;
+                socket.diagDropped = 0;
+            }
+            socket.diagCount += 1;
+            if (socket.diagCount > 40) {
+                socket.diagDropped += 1;
+                return;
+            }
+
+            const data = payload && typeof payload === 'object' ? payload : {};
+            const tablet = String(data.tablet || '').slice(0, 80) || socket.id;
+            const event = String(data.event || 'unknown').slice(0, 60);
+            socket.diagLastTablet = tablet;
+            let body = JSON.stringify({
+                user: socket.authenticatedUser || null,
+                clientAt: data.at,
+                suppressed: data.suppressed || 0,
+                details: data.details,
+                state: data.state
+            });
+            if (body.length > 2000) body = body.slice(0, 2000) + '…';
+            console.log(`🩺 [TABLET-DIAG] ${tablet} ${event} ${body}`);
+        } catch (error) {
+            console.error('Error logging tablet diagnostic:', error.message);
+        }
+    });
+
     // Handle immediate variable data request (triggered by variable config updates)
     socket.on('requestVariables', async (data) => {
         try {
@@ -8788,6 +8826,7 @@ app.get('/api/deviceInfo/:deviceId/opcua-data', async (req, res) => {
                         value: 1,
                         currentValue: 1,
                         discoveredAt: 1,
+                        updatedAt: 1,
                         createdAt: 1,
                         namespace: 1
                     }
@@ -8814,7 +8853,7 @@ app.get('/api/deviceInfo/:deviceId/opcua-data', async (req, res) => {
                 opcNodeId: node.opcNodeId,
                 dataType: node.dataType || node.type,
                 value: value,
-                timestamp: node.discoveredAt || node.createdAt,
+                timestamp: node.updatedAt || node.discoveredAt || node.createdAt,
                 namespace: node.namespace
             };
         });
@@ -9074,7 +9113,7 @@ app.get('/api/opcua/discovered-arrays', async (req, res) => {
             datapointId: node._id.toString(),
             value: node.value || [],
             quality: 'Good',
-            timestamp: node.discoveredAt,
+            timestamp: node.updatedAt || node.discoveredAt,
             equipmentId: node.raspberryId
         }));
         
@@ -10042,7 +10081,7 @@ app.get('/api/opcua/variables/values', async (req, res) => {
                                 }
                             } else {
                                 // Fallback to discovered node timestamp
-                                dataTimestamp = datapoint.discoveredAt || datapoint.updatedAt;
+                                dataTimestamp = datapoint.updatedAt || datapoint.discoveredAt;
                                 quality = 'Unknown';
                                 if (dataTimestamp) {
                                     const timestampDate = new Date(dataTimestamp);
@@ -10117,7 +10156,7 @@ app.get('/api/opcua/variables/values', async (req, res) => {
                                     sourceTimestamps.push(realtimeData.sourceTimestamp || realtimeData.updatedAt);
                                 } else {
                                     sourceQualities.push('Unknown');
-                                    sourceTimestamps.push(datapoint.discoveredAt || datapoint.updatedAt);
+                                    sourceTimestamps.push(datapoint.updatedAt || datapoint.discoveredAt);
                                 }
                             }
                         }

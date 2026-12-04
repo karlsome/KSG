@@ -67,6 +67,7 @@
 // Manual logout — shows a confirmation dialog (user-initiated only)
 function logoutTablet() {
   if (confirm('ログアウトしますか？ / Logout?')) {
+    tabletDiag('logout_manual', {});
     const authData = localStorage.getItem('tabletAuth');
     let tabletName = null;
     if (authData) {
@@ -108,6 +109,74 @@ const PENDING_SUBMISSION_KEY = 'tablet_pendingSubmission';
 // WebSocket connection to ksgServer
 // SERVER_URL is now loaded from config.js as API_URL
 const socket = io(API_URL);
+
+// ============================================================
+// 🩺 DIAGNOSTICS → server log (Render), for debugging 作業数 problems later
+// ============================================================
+// Sent over the socket so it needs no extra auth; socket.io buffers emits while
+// offline and flushes on reconnect. Noisy events pass a throttle key so they log at
+// most once per window, with a count of how many were suppressed.
+const DIAG_THROTTLE_MS = 60 * 1000;
+const DIAG_SNAPSHOT_MS = 60 * 1000;
+const diagThrottle = new Map(); // key -> { lastSentAt, suppressed }
+let diagLastVariablesAt = null; // when the last opcua_variables_update arrived
+let diagLastProductionReading = null; // last raw reading of the production counter
+let diagDisconnectedAt = null;
+
+function diagTabletName() {
+  try {
+    const auth = JSON.parse(localStorage.getItem('tabletAuth') || 'null');
+    return auth?.tablet?.tabletName || auth?.tabletName || '';
+  } catch (e) {
+    return '';
+  }
+}
+
+function diagState() {
+  const workCountInput = document.getElementById('workCount');
+  return {
+    start: seisanSuStartValue,
+    current: currentSeisanSuValue,
+    accum: accumulatedWorkCountBeforeReset,
+    workCount: workCountInput ? workCountInput.value : null,
+    pendingReset: pendingOpcReset
+      ? { firstValue: pendingOpcReset.firstValue, readings: pendingOpcReset.readingKeys.size, heldMs: Date.now() - pendingOpcReset.firstSeenAt }
+      : null,
+    startTime: document.getElementById('startTime')?.value || '',
+    prodVar: variableMappings.productionCount,
+    kanbanVar: variableMappings.kanban,
+    product: currentProductId || '',
+    kanban: kenyokiRHKanbanValue,
+    connected: socket.connected,
+    lastVarsAgoS: diagLastVariablesAt ? Math.round((Date.now() - diagLastVariablesAt) / 1000) : null
+  };
+}
+
+function tabletDiag(event, details = {}, throttleKey = null) {
+  try {
+    let suppressed = 0;
+    if (throttleKey) {
+      const now = Date.now();
+      const entry = diagThrottle.get(throttleKey);
+      if (entry && now - entry.lastSentAt < DIAG_THROTTLE_MS) {
+        entry.suppressed += 1;
+        return;
+      }
+      suppressed = entry ? entry.suppressed : 0;
+      diagThrottle.set(throttleKey, { lastSentAt: now, suppressed: 0 });
+    }
+    socket.emit('tablet_diag', {
+      event,
+      tablet: diagTabletName(),
+      at: new Date().toISOString(),
+      details,
+      suppressed,
+      state: diagState()
+    });
+  } catch (e) {
+    console.warn('tabletDiag failed:', e);
+  }
+}
 
 let currentCompany = 'KSG'; // Default company
 let currentFactory = ''; // Will be set from URL parameter
@@ -957,6 +1026,11 @@ try {
 } catch (e) {
   console.error('Failed to restore accumulatedWorkCountBeforeReset:', e);
 }
+
+tabletDiag('page_load', {
+  savedWorkStartTime: localStorage.getItem('workStartTime'),
+  userAgent: navigator.userAgent
+});
 
 // Restore break/trouble hour accumulators from localStorage
 try {
@@ -2053,6 +2127,11 @@ async function loadEquipmentConfig() {
         isManualProductSelectionMode = !kanbanVar;
         // Read the raw config — variableMappings falls back to 'seisanSu' even when unset
         hasConfiguredProductionCounter = Boolean(String(equipment.opcVariables.productionCountVariable ?? '').trim());
+        tabletDiag('equipment_config', {
+          equipment: equipment.設備名 || '',
+          manualProductMode: isManualProductSelectionMode,
+          hasConfiguredProductionCounter
+        });
 
         console.log('');
         console.log('📋 OPC VARIABLE MAPPINGS FOR THIS TABLET');
@@ -2496,6 +2575,11 @@ function updateConnectionStatus(status) {
 // Connection status
 socket.on('connect', () => {
   console.log('✅ Connected to ksgServer');
+  tabletDiag('socket_connect', {
+    offlineS: diagDisconnectedAt ? Math.round((Date.now() - diagDisconnectedAt) / 1000) : null,
+    configLoaded: isEquipmentConfigLoaded
+  });
+  diagDisconnectedAt = null;
   updateConnectionStatus('connected');
   // Subscribe to OPC variables only if equipment config is already loaded
   // Otherwise, loadEquipmentConfig() will subscribe after loading
@@ -2507,15 +2591,24 @@ socket.on('connect', () => {
   }
 });
 
-socket.on('disconnect', () => {
+socket.on('disconnect', (reason) => {
   console.log('❌ Disconnected from ksgServer');
+  diagDisconnectedAt = Date.now();
+  tabletDiag('socket_disconnect', { reason }); // buffered, sent on reconnect
   updateConnectionStatus('disconnected');
 });
 
 socket.on('connect_error', (error) => {
   console.error('Connection error:', error);
+  tabletDiag('socket_connect_error', { message: error?.message || String(error) }, 'connect_error');
   updateConnectionStatus('disconnected');
 });
+
+// 🩺 Count snapshot once a minute while work is running (start time set)
+setInterval(() => {
+  if (!document.getElementById('startTime')?.value) return;
+  tabletDiag('count_snapshot', { lastReading: diagLastProductionReading });
+}, DIAG_SNAPSHOT_MS);
 
 // Periodic re-subscription every 5 minutes to recover from "zombie" connections
 // where the client-side socket reports connected but the server has dropped the room.
@@ -2530,6 +2623,7 @@ setInterval(() => {
 // Listen for authentication errors from server
 socket.on('auth_error', (data) => {
   console.error('🚫 Authentication error:', data.error);
+  tabletDiag('auth_error', { error: data.error, forceLogout: Boolean(data.forceLogout) });
   if (data.forceLogout) {
     // Admin explicitly disabled this account — forced logout is appropriate
     alert('アカウントが無効化されました / Account has been disabled');
@@ -2600,8 +2694,27 @@ function handleProductionCountReading(varName, reading) {
   const value = parseFloat(rawValue);
   if (!Number.isFinite(value)) return;
 
+  const diagReading = {
+    value,
+    quality: reading.quality,
+    isStale: reading.isStale,
+    dataAge: reading.dataAge,
+    timestamp: reading.timestamp
+  };
+  const isFirstReading = diagLastProductionReading === null;
+  const valueChanged = !isFirstReading && diagLastProductionReading.value !== value;
+  const qualityChanged = !isFirstReading
+    && (diagLastProductionReading.quality !== reading.quality || diagLastProductionReading.isStale !== reading.isStale);
+  diagLastProductionReading = diagReading;
+  if (isFirstReading) {
+    tabletDiag('opc_first_reading', { varName, ...diagReading });
+  } else if (qualityChanged) {
+    tabletDiag('opc_quality_change', { varName, ...diagReading }, 'opc_quality_change');
+  }
+
   if (reading.quality === 'Bad') {
     console.warn(`⚠️ ${varName} reading ignored (quality Bad):`, value);
+    tabletDiag('opc_reading_ignored_bad', { varName, ...diagReading }, 'opc_ignored_bad');
     return;
   }
 
@@ -2611,7 +2724,12 @@ function handleProductionCountReading(varName, reading) {
   if (!isBelowStart) {
     if (pendingOpcReset) {
       console.log(`✅ ${varName} recovered to ${value} — pending counter reset cancelled`);
+      tabletDiag('opc_reset_cancelled', { varName, ...diagReading });
       clearPendingOpcReset();
+    }
+    if (valueChanged && seisanSuStartValue !== null) {
+      // Moving count while work is running — throttled so it shows the trend only
+      tabletDiag('opc_count_moving', { varName, ...diagReading }, 'opc_count_moving');
     }
     currentSeisanSuValue = value;
     console.log(`📊 ${varName} value updated:`, currentSeisanSuValue);
@@ -2621,6 +2739,8 @@ function handleProductionCountReading(varName, reading) {
 
   if (!isTrusted) {
     console.warn(`⚠️ ${varName} reading ${value} below start ${seisanSuStartValue} ignored (quality ${reading.quality}, stale ${reading.isStale})`);
+    // Key suspect for a 作業数 stuck at 0: an untrusted drop below start is never re-baselined
+    tabletDiag('opc_below_start_ignored_untrusted', { varName, ...diagReading }, 'opc_below_start_untrusted');
     return;
   }
 
@@ -2634,6 +2754,7 @@ function handleProductionCountReading(varName, reading) {
       readingKeys: new Set([readingKey])
     };
     console.warn(`⚠️ ${varName} dropped below start (${value} < ${seisanSuStartValue}) — waiting to confirm counter reset`);
+    tabletDiag('opc_reset_pending', { varName, ...diagReading });
     return;
   }
 
@@ -2647,6 +2768,12 @@ function handleProductionCountReading(varName, reading) {
   const resetStartValue = pendingOpcReset.firstValue;
   clearPendingOpcReset();
   console.warn(`⚠️ ${varName} counter reset confirmed (${value} < ${seisanSuStartValue}, reset began at ${resetStartValue})`);
+  tabletDiag('opc_reset_confirmed', {
+    varName,
+    ...diagReading,
+    resetStartValue,
+    hasUnsubmittedData: hasUnsubmittedTabletData()
+  });
 
   if (hasUnsubmittedTabletData()) {
     // Work count we had BEFORE the reset, from the last good value
@@ -2678,6 +2805,7 @@ socket.on('opcua_variables_update', (data) => {
   console.log('📊 Received real-time variable updates:', data);
   console.log('🔍 Available variables:', Object.keys(data.variables));
   console.log('🔍 tesgt variable details:', data.variables.tesgt);
+  diagLastVariablesAt = Date.now();
   updateUIWithVariables(data.variables);
 });
 
@@ -2724,6 +2852,10 @@ function updateUIWithVariables(variables) {
     }
   } else {
     console.warn(`⚠️ ${productionVarName} variable not found in update, keeping last value`);
+    tabletDiag('opc_production_var_missing', {
+      varName: productionVarName,
+      available: Object.keys(variables).length
+    }, 'opc_production_var_missing');
   }
   
   // 合格数追加 (box quantity) now comes from masterDB 収容数, not OPC — see setHakoIresuValue()
@@ -2754,6 +2886,7 @@ function resetBasicSettings() {
     document.getElementById('endTime').value = '';
     document.getElementById('passCount').value = '0';
     console.log('Basic settings reset');
+    tabletDiag('basic_settings_reset', {});
     
     // Stop work timer
     stopWorkTimer();
@@ -2955,6 +3088,10 @@ function startWork() {
   } else {
     console.warn('⚠️ No seisanSu value available to set as starting point');
   }
+  tabletDiag('work_start', {
+    startCaptured: seisanSuStartValue !== null,
+    lastReading: diagLastProductionReading
+  });
   
   // Grey out button after recording time
   checkStartButtonState();
@@ -3208,6 +3345,10 @@ function openSubmitConfirmModal() {
   document.getElementById('submitConfirmModalOverlay').classList.add('active');
   if (submitConfirmState.editing) setTimeout(() => input.focus(), 50);
   console.log('🧾 Submit confirmation opened — OPC 作業数:', opcWorkCount);
+  // 作業数 0 used to block submit; now the operator must type it in the modal
+  tabletDiag(opcWorkCount === 0 ? 'submit_confirm_zero_count' : 'submit_confirm_open', {
+    workCount: opcWorkCount, inputMode: isManualInputMode ? 'manual' : 'opc', lastReading: diagLastProductionReading
+  });
 }
 
 function closeSubmitConfirmModal() {
@@ -3267,6 +3408,7 @@ async function submitTabletData(confirmedCounts) {
     const workCountValue = confirmedCounts.workCount;
     if (confirmedCounts.workCountManual) {
       console.warn(`✏️ 作業数 manually edited at submit: OPC ${confirmedCounts.opcWorkCount} → ${workCountValue}`);
+      tabletDiag('submit_work_count_edited', { opcWorkCount: confirmedCounts.opcWorkCount, workCount: workCountValue });
     }
 
     // Auto-set end time to current time
@@ -3355,6 +3497,7 @@ async function submitTabletData(confirmedCounts) {
     };
     
     console.log('📊 Submitting data:', submissionData);
+    tabletDiag('submit_attempt', { workCount: workCountValue });
     
     // Persist the submission to localStorage BEFORE sending.
     // If anything goes wrong (network, server error, browser crash), the data
@@ -3415,6 +3558,7 @@ async function submitTabletData(confirmedCounts) {
 
       if (uploadingModal) uploadingModal.classList.remove('active');
       console.log('✅ Data submitted successfully:', result);
+      tabletDiag('submit_success', { workCount: workCountValue });
       alert('データが正常に送信されました！');
 
       clearAllFields();
@@ -3428,6 +3572,7 @@ async function submitTabletData(confirmedCounts) {
     if (uploadingModal) uploadingModal.classList.remove('active');
 
     console.error('❌ Error submitting data:', error);
+    tabletDiag('submit_failed', { message: error?.message || String(error) });
     alert('データ送信エラー:\n' + error.message + '\n\n送信データは保存されました。再読み込みして再試行できます。\nData has been saved — reload to retry.');
   }
 }
