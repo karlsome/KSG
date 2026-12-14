@@ -395,8 +395,8 @@ function renderSubmittedDBTable(records, total, page, totalPages, limit, summary
 
   if (summaryEl && summary) {
     const summaryClasses = _sdbView === 'trash'
-      ? 'mb-4 p-3 bg-amber-50 border border-amber-200 rounded-lg text-sm flex flex-wrap gap-4'
-      : 'mb-4 p-3 bg-blue-50 border border-blue-200 rounded-lg text-sm flex flex-wrap gap-4';
+      ? 'mb-4 p-3 bg-amber-50 border border-amber-200 rounded-xl text-xs flex flex-wrap gap-4'
+      : 'mb-4 p-3 bg-blue-50 border border-blue-200 rounded-xl text-xs flex flex-wrap gap-4';
     const accentClass = _sdbView === 'trash' ? 'text-amber-400' : 'text-blue-400';
     const titleClass = _sdbView === 'trash' ? 'text-amber-800' : 'text-blue-800';
     const modeLabel = _sdbView === 'trash' ? 'ゴミ箱' : 'データ一覧';
@@ -476,7 +476,7 @@ function renderSubmittedDBTable(records, total, page, totalPages, limit, summary
   };
 
   const thead = `
-    <th class="px-3 py-2 w-12 bg-gray-100 text-center" onclick="event.stopPropagation()">
+    <th class="px-3 py-2 w-12 bg-gray-50 text-center" onclick="event.stopPropagation()">
       <input
         type="checkbox"
         id="sdbSelectAll"
@@ -486,7 +486,7 @@ function renderSubmittedDBTable(records, total, page, totalPages, limit, summary
     </th>
     ${allCols.map(col => `
       <th ${col.sortable === false ? '' : `onclick="sdbSort('${col.key}')"`}
-          class="px-3 py-2 text-left text-xs font-semibold uppercase whitespace-nowrap select-none ${col.sortable === false ? '' : 'cursor-pointer hover:bg-gray-200'} ${col.isDefect ? 'bg-red-50 text-red-700' : 'bg-gray-100 text-gray-600'}">
+          class="px-3 py-2 text-left text-xs font-semibold whitespace-nowrap select-none ${col.sortable === false ? '' : 'cursor-pointer hover:bg-gray-100/80'} ${col.isDefect ? 'bg-red-50 text-red-700' : 'bg-gray-50 text-gray-600'}">
         ${col.key === '__pieces_per_hour'
           ? `<span data-sdb-pieces-per-hour-label>${sdbEscapeHtml(sdbPiecesPerHourLabel())}</span>`
           : col.label}${col.sortable === false ? '' : sortIcon(col.key)}
@@ -510,15 +510,15 @@ function renderSubmittedDBTable(records, total, page, totalPages, limit, summary
 
       if (col.key === '__pieces_per_hour') {
         const piecesPerHour = sdbFormatPiecesPerHour(record);
-        return `<td class="px-3 py-2 text-sm font-medium text-indigo-700 whitespace-nowrap">${piecesPerHour}</td>`;
+        return `<td class="px-3 py-2 text-xs font-medium text-indigo-700 whitespace-nowrap">${piecesPerHour}</td>`;
       }
 
       const safeValue = sdbEscapeHtml(value);
       if (col.key === 'good_count' && record.work_count_manual === true) {
         const tip = sdbEscapeHtml(sdbManualWorkCountNote(record));
-        return `<td class="px-3 py-2 text-sm text-gray-700 whitespace-nowrap" title="${tip}">${safeValue} <span class="ml-1 rounded bg-orange-100 px-1.5 py-0.5 text-xs font-semibold text-orange-700">✏️ 手動</span></td>`;
+        return `<td class="px-3 py-2 text-xs text-gray-700 whitespace-nowrap" title="${tip}">${safeValue} <span class="ml-1 rounded bg-orange-100 px-1.5 py-0.5 text-xs font-semibold text-orange-700">✏️ 手動</span></td>`;
       }
-      return `<td class="px-3 py-2 text-sm text-gray-700 whitespace-nowrap max-w-xs overflow-hidden text-ellipsis" title="${safeValue}">${safeValue}</td>`;
+      return `<td class="px-3 py-2 text-xs text-gray-700 whitespace-nowrap max-w-xs overflow-hidden text-ellipsis" title="${safeValue}">${safeValue}</td>`;
     }).join('');
 
     return `
@@ -537,8 +537,8 @@ function renderSubmittedDBTable(records, total, page, totalPages, limit, summary
   }).join('');
 
   container.innerHTML = `
-    <div class="overflow-x-auto rounded-lg border border-gray-200">
-      <table class="w-full text-sm border-collapse">
+    <div class="overflow-x-auto rounded-2xl border border-gray-100 bg-white shadow-xs">
+      <table class="w-full text-xs border-collapse">
         <thead><tr>${thead}</tr></thead>
         <tbody>${tbody}</tbody>
       </table>
@@ -554,8 +554,8 @@ function renderSubmittedDBTable(records, total, page, totalPages, limit, summary
       if (pageInfoEl) pageInfoEl.textContent = `ページ ${page} / ${totalPages}  （全 ${total} 件）`;
       if (pageBtnsEl) {
         const disabled = cond => cond
-          ? 'disabled class="px-2 py-1 rounded border text-sm opacity-30 cursor-not-allowed"'
-          : 'class="px-2 py-1 rounded border text-sm hover:bg-gray-100"';
+          ? 'disabled class="rounded-lg border border-gray-200 bg-white px-2 py-1 text-xs opacity-30 cursor-not-allowed"'
+          : 'class="rounded-lg border border-gray-200 bg-white px-2 py-1 text-xs hover:bg-gray-50"';
 
         let btns = '';
         btns += `<button onclick="sdbGoToPage(1)" ${disabled(page === 1)}>«</button>`;
@@ -564,7 +564,7 @@ function renderSubmittedDBTable(records, total, page, totalPages, limit, summary
         const start = Math.max(1, page - 2);
         const end = Math.min(totalPages, page + 2);
         for (let current = start; current <= end; current += 1) {
-          btns += `<button onclick="sdbGoToPage(${current})" class="px-3 py-1 rounded border text-sm ${current === page ? 'bg-blue-600 text-white border-blue-600' : 'hover:bg-gray-100'}">${current}</button>`;
+          btns += `<button onclick="sdbGoToPage(${current})" class="rounded-lg border px-3 py-1 text-xs font-semibold ${current === page ? 'bg-gray-900 text-white border-gray-900' : 'border-gray-200 bg-white text-gray-700 hover:bg-gray-50'}">${current}</button>`;
         }
 
         btns += `<button onclick="sdbGoToPage(${page + 1})" ${disabled(page >= totalPages)}>›</button>`;
@@ -665,14 +665,14 @@ function updateSubmittedDBTabs() {
 
   if (activeTab) {
     activeTab.className = _sdbView === 'active'
-      ? 'inline-flex items-center gap-2 rounded-lg bg-white px-4 py-2 text-sm font-medium text-gray-900 shadow-sm transition-colors'
-      : 'inline-flex items-center gap-2 rounded-lg px-4 py-2 text-sm font-medium text-gray-500 transition-colors hover:text-gray-700';
+      ? 'inline-flex items-center gap-2 rounded-lg px-3.5 py-1.5 text-xs font-semibold bg-white text-gray-900 shadow-2xs transition cursor-pointer'
+      : 'inline-flex items-center gap-2 rounded-lg px-3.5 py-1.5 text-xs font-medium text-gray-500 hover:text-gray-900 transition cursor-pointer';
   }
 
   if (trashTab) {
     trashTab.className = _sdbView === 'trash'
-      ? 'inline-flex items-center gap-2 rounded-lg bg-white px-4 py-2 text-sm font-medium text-gray-900 shadow-sm transition-colors'
-      : 'inline-flex items-center gap-2 rounded-lg px-4 py-2 text-sm font-medium text-gray-500 transition-colors hover:text-gray-700';
+      ? 'inline-flex items-center gap-2 rounded-lg px-3.5 py-1.5 text-xs font-semibold bg-white text-gray-900 shadow-2xs transition cursor-pointer'
+      : 'inline-flex items-center gap-2 rounded-lg px-3.5 py-1.5 text-xs font-medium text-gray-500 hover:text-gray-900 transition cursor-pointer';
   }
 }
 
@@ -692,7 +692,7 @@ function updateSubmittedDBToolbar() {
   if (restoreBtn) {
     restoreBtn.classList.toggle('hidden', !isTrashView);
     restoreBtn.disabled = !restoreAllowed;
-    restoreBtn.className = `${isTrashView ? 'flex' : 'hidden'} items-center gap-2 rounded-lg px-4 py-2 text-sm ${restoreAllowed ? 'bg-sky-600 text-white hover:bg-sky-700' : 'bg-gray-200 text-gray-400 opacity-50 cursor-not-allowed'}`;
+    restoreBtn.className = `${isTrashView ? '' : 'hidden '}${restoreAllowed ? 'inline-flex items-center gap-1.5 rounded-xl px-3.5 py-1.5 text-xs font-semibold shadow-2xs transition bg-sky-600 text-white hover:bg-sky-700 cursor-pointer' : 'inline-flex items-center gap-1.5 rounded-xl px-3.5 py-1.5 text-xs font-semibold shadow-2xs transition border border-gray-200 bg-white text-gray-400 opacity-50 cursor-not-allowed'}`;
   }
 
   if (restoreLabel) {
@@ -712,15 +712,15 @@ function updateSubmittedDBToolbar() {
   if (deleteBtn) {
     deleteBtn.disabled = !deleteAllowed;
     deleteBtn.className = deleteAllowed
-      ? 'flex items-center gap-2 rounded-lg bg-red-600 px-4 py-2 text-sm text-white hover:bg-red-700'
-      : 'flex items-center gap-2 rounded-lg bg-gray-200 px-4 py-2 text-sm text-gray-400 opacity-50 cursor-not-allowed';
+      ? 'inline-flex items-center gap-1.5 rounded-xl px-3.5 py-1.5 text-xs font-semibold shadow-2xs transition border border-rose-200 bg-rose-50 text-rose-700 hover:bg-rose-100 cursor-pointer'
+      : 'inline-flex items-center gap-1.5 rounded-xl px-3.5 py-1.5 text-xs font-semibold shadow-2xs transition border border-rose-200 bg-rose-50 text-rose-700 opacity-50 cursor-not-allowed';
   }
 
   if (exportBtn) {
     exportBtn.disabled = isTrashView;
     exportBtn.className = isTrashView
-      ? 'flex items-center gap-2 rounded-lg bg-gray-200 px-4 py-2 text-sm text-gray-400 opacity-50 cursor-not-allowed'
-      : 'flex items-center gap-2 rounded-lg bg-green-600 px-4 py-2 text-sm text-white hover:bg-green-700';
+      ? 'inline-flex items-center gap-1.5 rounded-xl px-3.5 py-1.5 text-xs font-semibold shadow-2xs transition border border-gray-200 bg-white text-gray-400 opacity-50 cursor-not-allowed'
+      : 'inline-flex items-center gap-1.5 rounded-xl px-3.5 py-1.5 text-xs font-semibold shadow-2xs transition bg-emerald-600 text-white hover:bg-emerald-700 cursor-pointer';
   }
 
   if (exportLabel) {
@@ -1469,7 +1469,7 @@ async function sdbLoadFactories() {
         .map(f => (typeof f === 'string' ? f : f.name))
         .filter(Boolean);
 
-      selectEl.innerHTML = '<option value="all">全て</option>' +
+      selectEl.innerHTML = '<option value="all">全工場</option>' +
         factoryNames.map(name => `<option value="${sdbEscapeHtml(name)}">${sdbEscapeHtml(name)}</option>`).join('');
 
       if (currentValue && selectEl.querySelector(`option[value="${CSS.escape(currentValue)}"]`)) {

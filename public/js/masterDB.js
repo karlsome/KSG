@@ -32,7 +32,7 @@ function renderOpcuaTable() {
             <div class="text-center py-12 text-gray-500">
                 <i class="ri-node-tree text-4xl mb-3 block text-gray-300"></i>
                 <p class="text-sm font-medium">No OPC UA devices configured.</p>
-                <button onclick="showOpcuaAddModal()" class="mt-4 inline-flex items-center gap-2 rounded-xl bg-gray-900 px-4 py-2 text-sm font-semibold text-white hover:bg-gray-800 transition shadow-2xs cursor-pointer">
+                <button onclick="showOpcuaAddModal()" class="mt-4 inline-flex items-center gap-1.5 rounded-xl bg-emerald-600 px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-emerald-700 transition shadow-2xs cursor-pointer">
                     <i class="ri-add-line"></i> Add OPC UA Device
                 </button>
             </div>
@@ -43,7 +43,7 @@ function renderOpcuaTable() {
     let html = `
         <div class="flex justify-between items-center mb-4">
             <h3 class="text-sm font-semibold text-gray-900">OPC UA Devices</h3>
-            <button onclick="showOpcuaAddModal()" class="inline-flex items-center gap-1.5 rounded-xl bg-gray-900 px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-gray-800 transition shadow-2xs cursor-pointer">
+            <button onclick="showOpcuaAddModal()" class="inline-flex items-center gap-1.5 rounded-xl bg-emerald-600 px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-emerald-700 transition shadow-2xs cursor-pointer">
                 <i class="ri-add-line"></i> Add Device
             </button>
         </div>
@@ -411,18 +411,12 @@ function switchMainTab(tabName, updateHash = true) {
     switchSubTab(tabName, 'data');
   }
 
-  // Disable/enable 新規登録 button based on tab
+  // 新規登録 only on tabs it creates for; other tabs have their own add button, so hide it there
   const quickCreateBtn = document.querySelector('button[onclick="showQuickCreateModal()"]');
   if (quickCreateBtn) {
-    if (tabName === 'rpiServer' || tabName === 'masterNG' || tabName === 'trouble' || tabName === 'googleSheets' || tabName === 'opcua') {
-      quickCreateBtn.disabled = true;
-      quickCreateBtn.classList.add('opacity-50', 'cursor-not-allowed');
-      quickCreateBtn.classList.remove('hover:bg-emerald-700', 'hover:bg-green-700');
-    } else {
-      quickCreateBtn.disabled = false;
-      quickCreateBtn.classList.remove('opacity-50', 'cursor-not-allowed');
-      quickCreateBtn.classList.add('hover:bg-emerald-700');
-    }
+    const quickCreateHidden = ['rpiServer', 'masterNG', 'trouble', 'googleSheets', 'opcua'].includes(tabName);
+    quickCreateBtn.disabled = quickCreateHidden;
+    quickCreateBtn.classList.toggle('hidden', quickCreateHidden);
   }
 
   // Load data for the tab
@@ -2226,7 +2220,7 @@ function renderDivisionsTable(divisions) {
   const tableHTML = `
     ${canEdit ? `
       <div class="mb-3.5">
-        <button class="inline-flex items-center gap-1.5 rounded-xl bg-gray-900 px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-gray-800 transition shadow-2xs cursor-pointer" onclick="showCreateDivisionForm()">
+        <button class="inline-flex items-center gap-1.5 rounded-xl bg-emerald-600 px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-emerald-700 transition shadow-2xs cursor-pointer" onclick="showCreateDivisionForm()">
           <i class="ri-add-line"></i>${t('masterDB.addDivision')}
         </button>
       </div>
@@ -3828,7 +3822,7 @@ function renderGoogleSheetTargets(targets = []) {
           </div>
           <p class="text-xs text-gray-500">${gsText('description')}</p>
         </div>
-        <button type="button" class="inline-flex items-center justify-center gap-1.5 rounded-xl bg-gray-900 px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-gray-800 transition shadow-2xs cursor-pointer" onclick="showGoogleSheetTargetModal()">
+        <button type="button" class="inline-flex items-center justify-center gap-1.5 rounded-xl bg-emerald-600 px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-emerald-700 transition shadow-2xs cursor-pointer" onclick="showGoogleSheetTargetModal()">
           <i class="ri-add-line"></i>${gsText('registerButton')}
         </button>
       </div>
@@ -5273,7 +5267,7 @@ function renderNGGroupsTable(groups) {
   const tableHTML = `
     <div class="flex justify-between items-center mb-4">
       <div class="flex gap-3">
-        <button onclick="showNGGroupModal()" class="inline-flex items-center gap-1.5 rounded-xl bg-gray-900 px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-gray-800 transition shadow-2xs cursor-pointer">
+        <button onclick="showNGGroupModal()" class="inline-flex items-center gap-1.5 rounded-xl bg-emerald-600 px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-emerald-700 transition shadow-2xs cursor-pointer">
           <i class="ri-add-line"></i>新規グループ作成
         </button>
         <button id="deleteNGGroupsBtn" class="inline-flex items-center gap-1.5 rounded-xl bg-rose-50 border border-rose-200 px-3.5 py-1.5 text-xs font-semibold text-rose-700 hover:bg-rose-100 transition shadow-2xs opacity-50 cursor-not-allowed cursor-pointer" disabled onclick="confirmDeleteNGGroups()">
@@ -5640,7 +5634,7 @@ function renderTroubleGroupsTable(groups) {
   const tableHTML = `
     <div class="flex justify-between items-center mb-4">
       <div class="flex gap-3">
-        <button onclick="showTroubleGroupModal()" class="inline-flex items-center gap-1.5 rounded-xl bg-gray-900 px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-gray-800 transition shadow-2xs cursor-pointer">
+        <button onclick="showTroubleGroupModal()" class="inline-flex items-center gap-1.5 rounded-xl bg-emerald-600 px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-emerald-700 transition shadow-2xs cursor-pointer">
           <i class="ri-add-line"></i>${t('masterDB.createTroubleGroup')}
         </button>
         <button id="deleteTroubleGroupsBtn" class="inline-flex items-center gap-1.5 rounded-xl bg-rose-50 border border-rose-200 px-3.5 py-1.5 text-xs font-semibold text-rose-700 hover:bg-rose-100 transition shadow-2xs opacity-50 cursor-not-allowed cursor-pointer" disabled onclick="confirmDeleteTroubleGroups()">

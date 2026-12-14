@@ -1052,7 +1052,7 @@ async function loadAnalyticsProductivity() {
     if (sourceSelect && result.filterOptions) {
       const currentVal = sourceSelect.value || 'all';
       const sourceOptions = (result.filterOptions.availableSources || []);
-      const optsHtml = [`<option value="all">${t('analytics.productivity.allEquipments') || '全ての設備'}</option>`];
+      const optsHtml = [`<option value="all">${t('analytics.productivity.allEquipments') || '全設備'}</option>`];
       sourceOptions.forEach(s => {
         optsHtml.push(`<option value="${analyticsEscapeHtml(s)}">${analyticsEscapeHtml(s)}</option>`);
       });
@@ -1065,7 +1065,7 @@ async function loadAnalyticsProductivity() {
     if (operatorSelect && result.filterOptions) {
       const currentOp = operatorSelect.value || 'all';
       const opOptions = (result.filterOptions.availableOperators || []);
-      const opHtml = [`<option value="all">${t('analytics.productivity.allWorkers') || '全ての作業者'}</option>`];
+      const opHtml = [`<option value="all">${t('analytics.productivity.allWorkers') || '全作業者'}</option>`];
       opOptions.forEach(op => {
         opHtml.push(`<option value="${analyticsEscapeHtml(op)}">${analyticsEscapeHtml(op)}</option>`);
       });
@@ -2715,37 +2715,37 @@ function renderAnalyticsWorkerTable(operatorComparison, shiftProfile) {
 
   container.innerHTML = `
     <table class="min-w-full divide-y divide-gray-100 text-sm">
-      <thead class="bg-gray-50 text-left text-xs font-semibold text-gray-700">
+      <thead class="bg-gray-50 text-left text-xs font-semibold text-gray-600">
         <tr>
-          <th class="px-6 py-3 font-semibold">${analyticsEscapeHtml(t('analytics.worker.tableWorker'))}</th>
-          <th class="px-6 py-3 font-semibold">${analyticsEscapeHtml(t('analytics.worker.tableRecords'))}</th>
-          <th class="px-6 py-3 font-semibold">${analyticsEscapeHtml(t('analytics.worker.tableShared'))}</th>
-          <th class="px-6 py-3 font-semibold">${analyticsEscapeHtml(t('analytics.worker.tableDays'))}</th>
-          <th class="px-6 py-3 font-semibold">${analyticsEscapeHtml(t('analytics.worker.tableAvgShift'))}</th>
-          <th class="px-6 py-3 font-semibold">${analyticsEscapeHtml(t('analytics.worker.tableOutputHour'))}</th>
-          <th class="px-6 py-3 font-semibold">${analyticsEscapeHtml(t('analytics.worker.tableShiftUtil'))}</th>
-          <th class="px-6 py-3 font-semibold">${analyticsEscapeHtml(t('analytics.worker.tableHours'))}</th>
-          <th class="px-6 py-3 font-semibold">${analyticsEscapeHtml(t('analytics.worker.tableIssues'))}</th>
-          <th class="px-6 py-3 font-semibold">${analyticsEscapeHtml(t('analytics.worker.tableDowntime'))}</th>
-          <th class="px-6 py-3 font-semibold">${analyticsEscapeHtml(t('analytics.worker.tableDefectRate'))}</th>
-          <th class="px-6 py-3 font-semibold">${analyticsEscapeHtml(t('analytics.worker.tableAvgCT'))}</th>
+          <th class="px-3 py-2 font-semibold">${analyticsEscapeHtml(t('analytics.worker.tableWorker'))}</th>
+          <th class="px-3 py-2 font-semibold">${analyticsEscapeHtml(t('analytics.worker.tableRecords'))}</th>
+          <th class="px-3 py-2 font-semibold">${analyticsEscapeHtml(t('analytics.worker.tableShared'))}</th>
+          <th class="px-3 py-2 font-semibold">${analyticsEscapeHtml(t('analytics.worker.tableDays'))}</th>
+          <th class="px-3 py-2 font-semibold">${analyticsEscapeHtml(t('analytics.worker.tableAvgShift'))}</th>
+          <th class="px-3 py-2 font-semibold">${analyticsEscapeHtml(t('analytics.worker.tableOutputHour'))}</th>
+          <th class="px-3 py-2 font-semibold">${analyticsEscapeHtml(t('analytics.worker.tableShiftUtil'))}</th>
+          <th class="px-3 py-2 font-semibold">${analyticsEscapeHtml(t('analytics.worker.tableHours'))}</th>
+          <th class="px-3 py-2 font-semibold">${analyticsEscapeHtml(t('analytics.worker.tableIssues'))}</th>
+          <th class="px-3 py-2 font-semibold">${analyticsEscapeHtml(t('analytics.worker.tableDowntime'))}</th>
+          <th class="px-3 py-2 font-semibold">${analyticsEscapeHtml(t('analytics.worker.tableDefectRate'))}</th>
+          <th class="px-3 py-2 font-semibold">${analyticsEscapeHtml(t('analytics.worker.tableAvgCT'))}</th>
         </tr>
       </thead>
       <tbody class="divide-y divide-gray-50 bg-white text-gray-700">
         ${rankedWorkers.map(worker => `
           <tr class="hover:bg-gray-50/70 transition">
-            <td class="px-6 py-4 font-semibold text-gray-900">${analyticsEscapeHtml(worker.name)}</td>
-            <td class="px-6 py-4 tabular-nums font-medium text-gray-900">${analyticsFormatNumber(worker.submissions)}</td>
-            <td class="px-6 py-4 tabular-nums text-gray-600">${analyticsFormatNumber(worker.sharedSubmissions)}</td>
-            <td class="px-6 py-4 tabular-nums text-gray-600">${analyticsFormatNumber(worker.activeDays)}</td>
-            <td class="px-6 py-4 tabular-nums font-medium text-gray-900">${analyticsFormatCount(analyticsGetWorkerAverageShiftOutput(worker, shiftProfile))}</td>
-            <td class="px-6 py-4 tabular-nums text-gray-600">${analyticsFormatPiecesPerHour(worker.outputPerHour)}</td>
-            <td class="px-6 py-4 tabular-nums text-gray-600">${analyticsFormatPercent(analyticsGetWorkerShiftUtilization(worker, shiftProfile))}</td>
-            <td class="px-6 py-4 tabular-nums text-gray-600">${analyticsFormatHours(worker.totalManHours)}</td>
-            <td class="px-6 py-4 tabular-nums text-gray-600">${analyticsFormatNumber(worker.issueCount)}</td>
-            <td class="px-6 py-4 tabular-nums text-gray-600">${analyticsFormatPercent(worker.downtimeRate)}</td>
-            <td class="px-6 py-4 tabular-nums ${Number(worker.defectRate || 0) > 2 ? 'font-semibold text-rose-600' : 'text-gray-600'}">${analyticsFormatPercent(worker.defectRate)}</td>
-            <td class="px-6 py-4 tabular-nums text-gray-600">${analyticsFormatNumber(worker.averageCycleTime, 2)}</td>
+            <td class="px-3 py-2 font-semibold text-gray-900">${analyticsEscapeHtml(worker.name)}</td>
+            <td class="px-3 py-2 tabular-nums font-medium text-gray-900">${analyticsFormatNumber(worker.submissions)}</td>
+            <td class="px-3 py-2 tabular-nums text-gray-600">${analyticsFormatNumber(worker.sharedSubmissions)}</td>
+            <td class="px-3 py-2 tabular-nums text-gray-600">${analyticsFormatNumber(worker.activeDays)}</td>
+            <td class="px-3 py-2 tabular-nums font-medium text-gray-900">${analyticsFormatCount(analyticsGetWorkerAverageShiftOutput(worker, shiftProfile))}</td>
+            <td class="px-3 py-2 tabular-nums text-gray-600">${analyticsFormatPiecesPerHour(worker.outputPerHour)}</td>
+            <td class="px-3 py-2 tabular-nums text-gray-600">${analyticsFormatPercent(analyticsGetWorkerShiftUtilization(worker, shiftProfile))}</td>
+            <td class="px-3 py-2 tabular-nums text-gray-600">${analyticsFormatHours(worker.totalManHours)}</td>
+            <td class="px-3 py-2 tabular-nums text-gray-600">${analyticsFormatNumber(worker.issueCount)}</td>
+            <td class="px-3 py-2 tabular-nums text-gray-600">${analyticsFormatPercent(worker.downtimeRate)}</td>
+            <td class="px-3 py-2 tabular-nums ${Number(worker.defectRate || 0) > 2 ? 'font-semibold text-rose-600' : 'text-gray-600'}">${analyticsFormatPercent(worker.defectRate)}</td>
+            <td class="px-3 py-2 tabular-nums text-gray-600">${analyticsFormatNumber(worker.averageCycleTime, 2)}</td>
           </tr>`).join('')}
       </tbody>
     </table>`;
@@ -2936,27 +2936,27 @@ function renderAnalyticsMachineTable(sourceBreakdown) {
 
   container.innerHTML = `
     <table class="min-w-full divide-y divide-gray-100 text-sm">
-      <thead class="bg-gray-50 text-left text-xs font-semibold text-gray-700">
+      <thead class="bg-gray-50 text-left text-xs font-semibold text-gray-600">
         <tr>
-          <th class="px-6 py-3 font-semibold">${analyticsEscapeHtml(t('analytics.machine.tableSource'))}</th>
-          <th class="px-6 py-3 font-semibold">${analyticsEscapeHtml(t('analytics.machine.tableRecords'))}</th>
-          <th class="px-6 py-3 font-semibold">${analyticsEscapeHtml(t('analytics.machine.tableGood'))}</th>
-          <th class="px-6 py-3 font-semibold">${analyticsEscapeHtml(t('analytics.machine.tableHours'))}</th>
-          <th class="px-6 py-3 font-semibold">${analyticsEscapeHtml(t('analytics.machine.tableTrouble'))}</th>
-          <th class="px-6 py-3 font-semibold">${analyticsEscapeHtml(t('analytics.machine.tableIssues'))}</th>
-          <th class="px-6 py-3 font-semibold">${analyticsEscapeHtml(t('analytics.machine.tableDefectRate'))}</th>
+          <th class="px-3 py-2 font-semibold">${analyticsEscapeHtml(t('analytics.machine.tableSource'))}</th>
+          <th class="px-3 py-2 font-semibold">${analyticsEscapeHtml(t('analytics.machine.tableRecords'))}</th>
+          <th class="px-3 py-2 font-semibold">${analyticsEscapeHtml(t('analytics.machine.tableGood'))}</th>
+          <th class="px-3 py-2 font-semibold">${analyticsEscapeHtml(t('analytics.machine.tableHours'))}</th>
+          <th class="px-3 py-2 font-semibold">${analyticsEscapeHtml(t('analytics.machine.tableTrouble'))}</th>
+          <th class="px-3 py-2 font-semibold">${analyticsEscapeHtml(t('analytics.machine.tableIssues'))}</th>
+          <th class="px-3 py-2 font-semibold">${analyticsEscapeHtml(t('analytics.machine.tableDefectRate'))}</th>
         </tr>
       </thead>
       <tbody class="divide-y divide-gray-50 bg-white text-gray-700">
         ${rankedSources.map(source => `
           <tr class="hover:bg-gray-50/70 transition">
-            <td class="px-6 py-4 font-semibold text-gray-900">${analyticsEscapeHtml(source.source)}</td>
-            <td class="px-6 py-4 tabular-nums font-medium text-gray-900">${analyticsFormatNumber(source.submissions)}</td>
-            <td class="px-6 py-4 tabular-nums font-medium text-gray-900">${analyticsFormatNumber(source.totalGoodCount)}</td>
-            <td class="px-6 py-4 tabular-nums text-gray-600">${analyticsFormatHours(source.totalManHours)}</td>
-            <td class="px-6 py-4 tabular-nums ${Number(source.totalTroubleTime || 0) > 0 ? 'text-amber-600 font-medium' : 'text-gray-600'}">${analyticsFormatHours(source.totalTroubleTime)}</td>
-            <td class="px-6 py-4 tabular-nums text-gray-600">${analyticsFormatNumber(source.issueCount)}</td>
-            <td class="px-6 py-4 tabular-nums ${Number(source.defectRate || 0) > 2 ? 'font-semibold text-rose-600' : 'text-gray-600'}">${analyticsFormatPercent(source.defectRate)}</td>
+            <td class="px-3 py-2 font-semibold text-gray-900">${analyticsEscapeHtml(source.source)}</td>
+            <td class="px-3 py-2 tabular-nums font-medium text-gray-900">${analyticsFormatNumber(source.submissions)}</td>
+            <td class="px-3 py-2 tabular-nums font-medium text-gray-900">${analyticsFormatNumber(source.totalGoodCount)}</td>
+            <td class="px-3 py-2 tabular-nums text-gray-600">${analyticsFormatHours(source.totalManHours)}</td>
+            <td class="px-3 py-2 tabular-nums ${Number(source.totalTroubleTime || 0) > 0 ? 'text-amber-600 font-medium' : 'text-gray-600'}">${analyticsFormatHours(source.totalTroubleTime)}</td>
+            <td class="px-3 py-2 tabular-nums text-gray-600">${analyticsFormatNumber(source.issueCount)}</td>
+            <td class="px-3 py-2 tabular-nums ${Number(source.defectRate || 0) > 2 ? 'font-semibold text-rose-600' : 'text-gray-600'}">${analyticsFormatPercent(source.defectRate)}</td>
           </tr>`).join('')}
       </tbody>
     </table>`;
@@ -3885,7 +3885,7 @@ function renderAnalyticsMoMBreakdowns(result) {
       content1.innerHTML = `
         <table class="min-w-full text-xs divide-y divide-gray-100">
           <thead>
-            <tr class="text-left font-semibold text-gray-400">
+            <tr class="text-left font-semibold text-gray-600">
               <th class="py-2 pr-2">${t('analytics.mom.thMachine') || 'Machine'}</th>
               <th class="py-2 px-2 text-right">${monthA}</th>
               <th class="py-2 px-2 text-right">${monthB}</th>
@@ -3927,7 +3927,7 @@ function renderAnalyticsMoMBreakdowns(result) {
       content2.innerHTML = `
         <table class="min-w-full text-xs divide-y divide-gray-100">
           <thead>
-            <tr class="text-left font-semibold text-gray-400">
+            <tr class="text-left font-semibold text-gray-600">
               <th class="py-2 pr-2">${t('analytics.mom.thDefectCause') || 'Defect Cause'}</th>
               <th class="py-2 px-2 text-right">${monthA}</th>
               <th class="py-2 px-2 text-right">${monthB}</th>
@@ -3969,7 +3969,7 @@ function renderAnalyticsMoMBreakdowns(result) {
       content1.innerHTML = `
         <table class="min-w-full text-xs divide-y divide-gray-100">
           <thead>
-            <tr class="text-left font-semibold text-gray-400">
+            <tr class="text-left font-semibold text-gray-600">
               <th class="py-2 pr-2">${t('analytics.mom.thMachine') || 'Machine'}</th>
               <th class="py-2 px-2 text-right">${monthA}</th>
               <th class="py-2 px-2 text-right">${monthB}</th>
@@ -4009,7 +4009,7 @@ function renderAnalyticsMoMBreakdowns(result) {
       content2.innerHTML = `
         <table class="min-w-full text-xs divide-y divide-gray-100">
           <thead>
-            <tr class="text-left font-semibold text-gray-400">
+            <tr class="text-left font-semibold text-gray-600">
               <th class="py-2 pr-2">${t('analytics.mom.thProduct') || 'Product'}</th>
               <th class="py-2 px-2 text-right">${monthA}</th>
               <th class="py-2 px-2 text-right">${monthB}</th>
@@ -4096,7 +4096,7 @@ function renderAnalyticsMoMBreakdowns(result) {
       content2.innerHTML = `
         <table class="min-w-full text-xs divide-y divide-gray-100">
           <thead>
-            <tr class="text-left font-semibold text-gray-400">
+            <tr class="text-left font-semibold text-gray-600">
               <th class="py-2 pr-3">${t('analytics.mom.thPartHinban') || 'Part / Hinban'}</th>
               <th class="py-2 px-2 text-right">${monthA}</th>
               <th class="py-2 px-2 text-right">${monthB}</th>
@@ -4230,14 +4230,14 @@ function renderAnalyticsHotspots(qualityHotspots) {
 
   container.innerHTML = `
     <table class="min-w-full divide-y divide-gray-100 text-sm">
-      <thead class="bg-gray-50 text-left text-xs font-semibold text-gray-700">
+      <thead class="bg-gray-50 text-left text-xs font-semibold text-gray-600">
         <tr>
-          <th class="px-6 py-3 font-semibold">${analyticsEscapeHtml(t('analytics.quality.tableTimestamp'))}</th>
-          <th class="px-6 py-3 font-semibold">${analyticsEscapeHtml(t('analytics.quality.tableProduct'))}</th>
-          <th class="px-6 py-3 font-semibold">${analyticsEscapeHtml(t('analytics.quality.tableWorker'))}</th>
-          <th class="px-6 py-3 font-semibold">${analyticsEscapeHtml(t('analytics.quality.tableDefectFocus'))}</th>
-          <th class="px-6 py-3 font-semibold">${analyticsEscapeHtml(t('analytics.quality.tableTrouble'))}</th>
-          <th class="px-6 py-3 font-semibold">${analyticsEscapeHtml(t('analytics.quality.tableRemarks'))}</th>
+          <th class="px-3 py-2 font-semibold">${analyticsEscapeHtml(t('analytics.quality.tableTimestamp'))}</th>
+          <th class="px-3 py-2 font-semibold">${analyticsEscapeHtml(t('analytics.quality.tableProduct'))}</th>
+          <th class="px-3 py-2 font-semibold">${analyticsEscapeHtml(t('analytics.quality.tableWorker'))}</th>
+          <th class="px-3 py-2 font-semibold">${analyticsEscapeHtml(t('analytics.quality.tableDefectFocus'))}</th>
+          <th class="px-3 py-2 font-semibold">${analyticsEscapeHtml(t('analytics.quality.tableTrouble'))}</th>
+          <th class="px-3 py-2 font-semibold">${analyticsEscapeHtml(t('analytics.quality.tableRemarks'))}</th>
         </tr>
       </thead>
       <tbody class="divide-y divide-gray-50 bg-white text-gray-700">
@@ -4251,12 +4251,12 @@ function renderAnalyticsHotspots(qualityHotspots) {
             : '-';
           return `
             <tr class="hover:bg-gray-50/70 transition">
-              <td class="px-6 py-4 align-top text-gray-500">${analyticsEscapeHtml(analyticsFormatDateTime(item.timestamp))}<div class="mt-1 text-xs text-gray-400">${analyticsEscapeHtml(item.source || t('analytics.common.unknown'))}</div></td>
-              <td class="px-6 py-4 align-top font-semibold text-gray-900">${productMarkup}</td>
-              <td class="px-6 py-4 align-top font-medium text-gray-900">${(item.operators || []).map(analyticsEscapeHtml).join('<br>') || '-'}</td>
-              <td class="px-6 py-4 align-top"><div class="font-semibold text-rose-700">${analyticsEscapeHtml(t('analytics.quality.tableDefectsCount').replace('{n}', analyticsFormatNumber(item.totalDefects)))}</div><div class="mt-1 text-xs text-gray-500">${issueSummary}</div></td>
-              <td class="px-6 py-4 align-top tabular-nums text-gray-600">${analyticsFormatHours(item.troubleTime)}</td>
-              <td class="px-6 py-4 align-top text-gray-500">${analyticsEscapeHtml(item.remarks || '-')}</td>
+              <td class="px-3 py-2 align-top text-gray-500">${analyticsEscapeHtml(analyticsFormatDateTime(item.timestamp))}<div class="mt-1 text-xs text-gray-400">${analyticsEscapeHtml(item.source || t('analytics.common.unknown'))}</div></td>
+              <td class="px-3 py-2 align-top font-semibold text-gray-900">${productMarkup}</td>
+              <td class="px-3 py-2 align-top font-medium text-gray-900">${(item.operators || []).map(analyticsEscapeHtml).join('<br>') || '-'}</td>
+              <td class="px-3 py-2 align-top"><div class="font-semibold text-rose-700">${analyticsEscapeHtml(t('analytics.quality.tableDefectsCount').replace('{n}', analyticsFormatNumber(item.totalDefects)))}</div><div class="mt-1 text-xs text-gray-500">${issueSummary}</div></td>
+              <td class="px-3 py-2 align-top tabular-nums text-gray-600">${analyticsFormatHours(item.troubleTime)}</td>
+              <td class="px-3 py-2 align-top text-gray-500">${analyticsEscapeHtml(item.remarks || '-')}</td>
             </tr>`;
         }).join('')}
       </tbody>
@@ -4428,27 +4428,27 @@ function renderAnalyticsProductTable(topProducts) {
 
   container.innerHTML = `
     <table class="min-w-full divide-y divide-gray-100 text-sm">
-      <thead class="bg-gray-50 text-left text-xs font-semibold text-gray-700">
+      <thead class="bg-gray-50 text-left text-xs font-semibold text-gray-600">
         <tr>
-          <th class="px-6 py-3 font-semibold">${analyticsEscapeHtml(t('analytics.product.tableProduct'))}</th>
-          <th class="px-6 py-3 font-semibold">${analyticsEscapeHtml(t('analytics.product.tableRecords'))}</th>
-          <th class="px-6 py-3 font-semibold">${analyticsEscapeHtml(t('analytics.product.tableGood'))}</th>
-          <th class="px-6 py-3 font-semibold">${analyticsEscapeHtml(t('analytics.product.tableHours'))}</th>
-          <th class="px-6 py-3 font-semibold">${analyticsEscapeHtml(t('analytics.product.tableIssues'))}</th>
-          <th class="px-6 py-3 font-semibold">${analyticsEscapeHtml(t('analytics.product.tableDefectRate'))}</th>
-          <th class="px-6 py-3 font-semibold">${analyticsEscapeHtml(t('analytics.product.tableAvgCT'))}</th>
+          <th class="px-3 py-2 font-semibold">${analyticsEscapeHtml(t('analytics.product.tableProduct'))}</th>
+          <th class="px-3 py-2 font-semibold">${analyticsEscapeHtml(t('analytics.product.tableRecords'))}</th>
+          <th class="px-3 py-2 font-semibold">${analyticsEscapeHtml(t('analytics.product.tableGood'))}</th>
+          <th class="px-3 py-2 font-semibold">${analyticsEscapeHtml(t('analytics.product.tableHours'))}</th>
+          <th class="px-3 py-2 font-semibold">${analyticsEscapeHtml(t('analytics.product.tableIssues'))}</th>
+          <th class="px-3 py-2 font-semibold">${analyticsEscapeHtml(t('analytics.product.tableDefectRate'))}</th>
+          <th class="px-3 py-2 font-semibold">${analyticsEscapeHtml(t('analytics.product.tableAvgCT'))}</th>
         </tr>
       </thead>
       <tbody class="divide-y divide-gray-50 bg-white text-gray-700">
         ${rankedProducts.map(product => `
           <tr class="hover:bg-gray-50/70 transition">
-            <td class="px-6 py-4 font-semibold text-gray-900">${analyticsEscapeHtml(analyticsGetProductLabel(product))}</td>
-            <td class="px-6 py-4 tabular-nums font-medium text-gray-900">${analyticsFormatNumber(product.submissions)}</td>
-            <td class="px-6 py-4 tabular-nums font-medium text-gray-900">${analyticsFormatNumber(product.totalGoodCount)}</td>
-            <td class="px-6 py-4 tabular-nums text-gray-600">${analyticsFormatHours(product.totalManHours)}</td>
-            <td class="px-6 py-4 tabular-nums text-gray-600">${analyticsFormatNumber(product.issueCount)}</td>
-            <td class="px-6 py-4 tabular-nums ${Number(product.defectRate || 0) > 2 ? 'font-semibold text-rose-600' : 'text-gray-600'}">${analyticsFormatPercent(product.defectRate)}</td>
-            <td class="px-6 py-4 tabular-nums text-gray-600">${analyticsFormatNumber(product.averageCycleTime, 2)}</td>
+            <td class="px-3 py-2 font-semibold text-gray-900">${analyticsEscapeHtml(analyticsGetProductLabel(product))}</td>
+            <td class="px-3 py-2 tabular-nums font-medium text-gray-900">${analyticsFormatNumber(product.submissions)}</td>
+            <td class="px-3 py-2 tabular-nums font-medium text-gray-900">${analyticsFormatNumber(product.totalGoodCount)}</td>
+            <td class="px-3 py-2 tabular-nums text-gray-600">${analyticsFormatHours(product.totalManHours)}</td>
+            <td class="px-3 py-2 tabular-nums text-gray-600">${analyticsFormatNumber(product.issueCount)}</td>
+            <td class="px-3 py-2 tabular-nums ${Number(product.defectRate || 0) > 2 ? 'font-semibold text-rose-600' : 'text-gray-600'}">${analyticsFormatPercent(product.defectRate)}</td>
+            <td class="px-3 py-2 tabular-nums text-gray-600">${analyticsFormatNumber(product.averageCycleTime, 2)}</td>
           </tr>`).join('')}
       </tbody>
     </table>`;
@@ -4989,31 +4989,31 @@ function renderAnalyticsWorkerFocusTable(daysToShow) {
 
   container.innerHTML = `
     <table class="min-w-full divide-y divide-gray-100 text-sm">
-      <thead class="bg-gray-50 text-left text-xs font-semibold text-gray-700">
+      <thead class="bg-gray-50 text-left text-xs font-semibold text-gray-600">
         <tr>
-          <th class="px-4 py-3 font-semibold">${analyticsEscapeHtml(t('analytics.workerFocus.colDate'))}</th>
-          <th class="px-4 py-3 font-semibold">${analyticsEscapeHtml(t('analytics.workerFocus.colTime'))}</th>
-          <th class="px-4 py-3 font-semibold">${analyticsEscapeHtml(t('analytics.workerFocus.colMachine'))}</th>
-          <th class="px-4 py-3 font-semibold">${analyticsEscapeHtml(t('analytics.workerFocus.colProduct'))}</th>
-          <th class="px-4 py-3 font-semibold">${analyticsEscapeHtml(t('analytics.workerFocus.colOutput'))}</th>
-          <th class="px-4 py-3 font-semibold">${analyticsEscapeHtml(t('analytics.workerFocus.colDefects'))}</th>
-          <th class="px-4 py-3 font-semibold">${analyticsEscapeHtml(t('analytics.workerFocus.colBreak'))}</th>
-          <th class="px-4 py-3 font-semibold">${analyticsEscapeHtml(t('analytics.workerFocus.colTrouble'))}</th>
-          <th class="px-4 py-3 font-semibold">${analyticsEscapeHtml(t('analytics.workerFocus.colShared'))}</th>
+          <th class="px-3 py-2 font-semibold">${analyticsEscapeHtml(t('analytics.workerFocus.colDate'))}</th>
+          <th class="px-3 py-2 font-semibold">${analyticsEscapeHtml(t('analytics.workerFocus.colTime'))}</th>
+          <th class="px-3 py-2 font-semibold">${analyticsEscapeHtml(t('analytics.workerFocus.colMachine'))}</th>
+          <th class="px-3 py-2 font-semibold">${analyticsEscapeHtml(t('analytics.workerFocus.colProduct'))}</th>
+          <th class="px-3 py-2 font-semibold">${analyticsEscapeHtml(t('analytics.workerFocus.colOutput'))}</th>
+          <th class="px-3 py-2 font-semibold">${analyticsEscapeHtml(t('analytics.workerFocus.colDefects'))}</th>
+          <th class="px-3 py-2 font-semibold">${analyticsEscapeHtml(t('analytics.workerFocus.colBreak'))}</th>
+          <th class="px-3 py-2 font-semibold">${analyticsEscapeHtml(t('analytics.workerFocus.colTrouble'))}</th>
+          <th class="px-3 py-2 font-semibold">${analyticsEscapeHtml(t('analytics.workerFocus.colShared'))}</th>
         </tr>
       </thead>
       <tbody class="divide-y divide-gray-50 bg-white text-gray-700">
         ${rows.map(record => `
           <tr class="hover:bg-gray-50/70 transition">
-            <td class="px-4 py-3 text-gray-600">${analyticsEscapeHtml(record.date)}</td>
-            <td class="px-4 py-3 tabular-nums text-gray-600">${analyticsEscapeHtml(record.startTime)} - ${analyticsEscapeHtml(record.endTime)}</td>
-            <td class="px-4 py-3 font-medium text-gray-900">${analyticsEscapeHtml(record.source)}</td>
-            <td class="px-4 py-3 font-medium text-gray-900">${analyticsEscapeHtml(analyticsGetProductLabel(record))}</td>
-            <td class="px-4 py-3 font-semibold tabular-nums text-gray-900">${analyticsFormatNumber(record.goodCount)}</td>
-            <td class="px-4 py-3 tabular-nums ${Number(record.defectCount || 0) > 0 ? 'font-semibold text-rose-600' : 'text-gray-600'}">${analyticsFormatNumber(record.defectCount)}</td>
-            <td class="px-4 py-3 tabular-nums text-gray-600">${analyticsFormatHours(record.breakTime)}</td>
-            <td class="px-4 py-3 tabular-nums ${Number(record.troubleTime || 0) > 0 ? 'text-amber-600 font-medium' : 'text-gray-600'}">${analyticsFormatHours(record.troubleTime)}</td>
-            <td class="px-4 py-3 text-gray-600">${(record.operators || []).length > 1 ? analyticsEscapeHtml((record.operators || []).join(', ')) : '-'}</td>
+            <td class="px-3 py-2 text-gray-600">${analyticsEscapeHtml(record.date)}</td>
+            <td class="px-3 py-2 tabular-nums text-gray-600">${analyticsEscapeHtml(record.startTime)} - ${analyticsEscapeHtml(record.endTime)}</td>
+            <td class="px-3 py-2 font-medium text-gray-900">${analyticsEscapeHtml(record.source)}</td>
+            <td class="px-3 py-2 font-medium text-gray-900">${analyticsEscapeHtml(analyticsGetProductLabel(record))}</td>
+            <td class="px-3 py-2 font-semibold tabular-nums text-gray-900">${analyticsFormatNumber(record.goodCount)}</td>
+            <td class="px-3 py-2 tabular-nums ${Number(record.defectCount || 0) > 0 ? 'font-semibold text-rose-600' : 'text-gray-600'}">${analyticsFormatNumber(record.defectCount)}</td>
+            <td class="px-3 py-2 tabular-nums text-gray-600">${analyticsFormatHours(record.breakTime)}</td>
+            <td class="px-3 py-2 tabular-nums ${Number(record.troubleTime || 0) > 0 ? 'text-amber-600 font-medium' : 'text-gray-600'}">${analyticsFormatHours(record.troubleTime)}</td>
+            <td class="px-3 py-2 text-gray-600">${(record.operators || []).length > 1 ? analyticsEscapeHtml((record.operators || []).join(', ')) : '-'}</td>
           </tr>`).join('')}
       </tbody>
     </table>`;
@@ -6224,28 +6224,28 @@ function renderAnalyticsFinanceTab(data) {
 
     tableEl.innerHTML = `
       <table class="min-w-full divide-y divide-gray-100 text-sm">
-        <thead class="bg-gray-50 text-left text-xs font-semibold text-gray-700">
+        <thead class="bg-gray-50 text-left text-xs font-semibold text-gray-600">
           <tr>
-            <th class="px-4 py-3 font-semibold">${analyticsEscapeHtml(t('analytics.finance.colProduct'))}</th>
-            <th class="px-4 py-3 font-semibold">${analyticsEscapeHtml(t('analytics.finance.colPrice'))}</th>
-            <th class="px-4 py-3 font-semibold">${analyticsEscapeHtml(t('analytics.finance.colPieces'))}</th>
-            <th class="px-4 py-3 font-semibold">${analyticsEscapeHtml(t('analytics.finance.colDefects'))}</th>
-            <th class="px-4 py-3 font-semibold">${analyticsEscapeHtml(t('analytics.finance.colEarned'))}</th>
-            <th class="px-4 py-3 font-semibold">${analyticsEscapeHtml(t('analytics.finance.colLost'))}</th>
+            <th class="px-3 py-2 font-semibold">${analyticsEscapeHtml(t('analytics.finance.colProduct'))}</th>
+            <th class="px-3 py-2 font-semibold">${analyticsEscapeHtml(t('analytics.finance.colPrice'))}</th>
+            <th class="px-3 py-2 font-semibold">${analyticsEscapeHtml(t('analytics.finance.colPieces'))}</th>
+            <th class="px-3 py-2 font-semibold">${analyticsEscapeHtml(t('analytics.finance.colDefects'))}</th>
+            <th class="px-3 py-2 font-semibold">${analyticsEscapeHtml(t('analytics.finance.colEarned'))}</th>
+            <th class="px-3 py-2 font-semibold">${analyticsEscapeHtml(t('analytics.finance.colLost'))}</th>
           </tr>
         </thead>
         <tbody class="divide-y divide-gray-50 bg-white text-gray-700">
           ${rows.map(product => `
             <tr class="hover:bg-gray-50/70 transition">
-              <td class="px-4 py-3 font-semibold text-gray-900">
+              <td class="px-3 py-2 font-semibold text-gray-900">
                 ${analyticsEscapeHtml(analyticsGetProductLabel(product))}
                 ${product.priced ? '' : `<span class="ml-2 rounded-lg bg-amber-100 px-2 py-0.5 text-xs font-medium text-amber-800">${analyticsEscapeHtml(t('analytics.finance.unpricedBadge'))}</span>`}
               </td>
-              <td class="px-4 py-3 tabular-nums text-gray-600">${product.priced ? analyticsFormatCurrency(product.price) : '-'}</td>
-              <td class="px-4 py-3 tabular-nums font-medium text-gray-900">${analyticsFormatNumber(product.scopeGoodCount)}</td>
-              <td class="px-4 py-3 tabular-nums text-gray-600">${analyticsFormatNumber(product.defectCount)}</td>
-              <td class="px-4 py-3 tabular-nums font-semibold text-emerald-700">${product.priced ? analyticsFormatCurrency(product.scopeEarned) : '-'}</td>
-              <td class="px-4 py-3 tabular-nums ${product.scopeLost > 0 ? 'font-semibold text-rose-600' : 'text-gray-600'}">${product.priced ? analyticsFormatCurrency(product.scopeLost) : '-'}</td>
+              <td class="px-3 py-2 tabular-nums text-gray-600">${product.priced ? analyticsFormatCurrency(product.price) : '-'}</td>
+              <td class="px-3 py-2 tabular-nums font-medium text-gray-900">${analyticsFormatNumber(product.scopeGoodCount)}</td>
+              <td class="px-3 py-2 tabular-nums text-gray-600">${analyticsFormatNumber(product.defectCount)}</td>
+              <td class="px-3 py-2 tabular-nums font-semibold text-emerald-700">${product.priced ? analyticsFormatCurrency(product.scopeEarned) : '-'}</td>
+              <td class="px-3 py-2 tabular-nums ${product.scopeLost > 0 ? 'font-semibold text-rose-600' : 'text-gray-600'}">${product.priced ? analyticsFormatCurrency(product.scopeLost) : '-'}</td>
             </tr>`).join('')}
         </tbody>
       </table>`;
@@ -7267,17 +7267,17 @@ function renderWorkerComparisonTable() {
 
     return `
       <tr class="hover:bg-gray-50/70 transition">
-        <td class="px-4 py-3 font-semibold text-gray-900">${analyticsEscapeHtml(workerName)}</td>
-        <td class="px-4 py-3">
+        <td class="px-3 py-2 font-semibold text-gray-900">${analyticsEscapeHtml(workerName)}</td>
+        <td class="px-3 py-2">
           <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold tabular-nums ${scoreToneClass}">
             ${computedScore > 0 ? Math.round(computedScore) : '-'}
           </span>
         </td>
-        <td class="px-4 py-3 tabular-nums font-semibold text-gray-900">${analyticsFormatCount(data.totalGoodCount || 0)}</td>
-        <td class="px-4 py-3 tabular-nums text-gray-600">${analyticsFormatCount(data.totalDefectCount || 0)}</td>
-        <td class="px-4 py-3 tabular-nums text-gray-600">${analyticsFormatHours(data.totalManHours || 0)}</td>
-        <td class="px-4 py-3 tabular-nums text-gray-600">${analyticsFormatHours(data.totalBreakTime || 0)}</td>
-        <td class="px-4 py-3 tabular-nums text-gray-600">${analyticsFormatHours(data.totalTroubleTime || 0)}</td>
+        <td class="px-3 py-2 tabular-nums font-semibold text-gray-900">${analyticsFormatCount(data.totalGoodCount || 0)}</td>
+        <td class="px-3 py-2 tabular-nums text-gray-600">${analyticsFormatCount(data.totalDefectCount || 0)}</td>
+        <td class="px-3 py-2 tabular-nums text-gray-600">${analyticsFormatHours(data.totalManHours || 0)}</td>
+        <td class="px-3 py-2 tabular-nums text-gray-600">${analyticsFormatHours(data.totalBreakTime || 0)}</td>
+        <td class="px-3 py-2 tabular-nums text-gray-600">${analyticsFormatHours(data.totalTroubleTime || 0)}</td>
       </tr>
     `;
   });

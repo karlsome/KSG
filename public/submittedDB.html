@@ -11,19 +11,18 @@
 <body>
     <div id="submittedDBRoot" class="w-full">
         <!-- Header -->
-        <div class="flex flex-col gap-4 mb-6">
+        <div class="flex flex-col gap-4 mb-5">
             <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
                 <div>
-                    <h1 class="text-3xl font-bold text-gray-800">
-                        提出データ
-                    </h1>
-                    <div class="mt-3 inline-flex items-center gap-1 rounded-xl border border-gray-200 bg-gray-100 p-1">
-                        <button id="sdbTabActive" onclick="switchSubmittedDBView('active')" class="inline-flex items-center gap-2 rounded-lg px-4 py-2 text-sm font-medium text-gray-700 transition-colors">
+                    <h2 class="text-2xl font-semibold tracking-tight text-gray-900">提出データ</h2>
+                    <p class="mt-0.5 text-xs text-gray-500">タブレットから送信された生産記録の検索・確認・修正・CSV出力</p>
+                    <div class="mt-3 inline-flex rounded-xl border border-gray-200 bg-gray-50 p-1 shadow-2xs">
+                        <button id="sdbTabActive" onclick="switchSubmittedDBView('active')" class="inline-flex items-center gap-2 rounded-lg px-3.5 py-1.5 text-xs font-semibold bg-white text-gray-900 shadow-2xs transition cursor-pointer">
                             <i class="ri-file-list-3-line"></i>
                             <span>データ一覧</span>
                             <span id="sdbActiveCountBadge" class="rounded-full bg-white px-2 py-0.5 text-xs text-gray-600">0</span>
                         </button>
-                        <button id="sdbTabTrash" onclick="switchSubmittedDBView('trash')" class="inline-flex items-center gap-2 rounded-lg px-4 py-2 text-sm font-medium text-gray-500 transition-colors">
+                        <button id="sdbTabTrash" onclick="switchSubmittedDBView('trash')" class="inline-flex items-center gap-2 rounded-lg px-3.5 py-1.5 text-xs font-medium text-gray-500 hover:text-gray-900 transition cursor-pointer">
                             <i class="ri-delete-bin-6-line"></i>
                             <span>ゴミ箱</span>
                             <span id="sdbTrashCountBadge" class="rounded-full bg-white px-2 py-0.5 text-xs text-gray-600">0</span>
@@ -32,16 +31,16 @@
                 </div>
 
                 <div class="flex flex-wrap items-center gap-2 lg:justify-end">
-                    <div id="submittedDBSelectionStatus" class="hidden rounded-lg bg-gray-100 px-3 py-2 text-sm text-gray-600"></div>
-                    <button id="submittedDBRestoreBtn" onclick="handleSubmittedDBRestore()" class="hidden flex items-center gap-2 rounded-lg bg-gray-200 px-4 py-2 text-sm text-gray-400 opacity-50 cursor-not-allowed" disabled>
+                    <div id="submittedDBSelectionStatus" class="hidden rounded-xl bg-gray-100 px-3 py-1.5 text-xs text-gray-600"></div>
+                    <button id="submittedDBRestoreBtn" onclick="handleSubmittedDBRestore()" class="hidden inline-flex items-center gap-1.5 rounded-xl px-3.5 py-1.5 text-xs font-semibold shadow-2xs transition border border-gray-200 bg-white text-gray-400 opacity-50 cursor-not-allowed" disabled>
                         <i class="ri-refresh-line"></i>
                         <span id="submittedDBRestoreBtnLabel">復元</span>
                     </button>
-                    <button id="submittedDBDeleteBtn" onclick="handleSubmittedDBDelete()" class="flex items-center gap-2 rounded-lg bg-gray-200 px-4 py-2 text-sm text-gray-400 opacity-50 cursor-not-allowed" disabled>
+                    <button id="submittedDBDeleteBtn" onclick="handleSubmittedDBDelete()" class="inline-flex items-center gap-1.5 rounded-xl px-3.5 py-1.5 text-xs font-semibold shadow-2xs transition border border-rose-200 bg-rose-50 text-rose-700 opacity-50 cursor-not-allowed" disabled>
                         <i class="ri-delete-bin-line"></i>
                         <span id="submittedDBDeleteBtnLabel">削除</span>
                     </button>
-                    <button id="submittedDBExportBtn" onclick="exportSubmittedDBCSV()" class="flex items-center gap-2 rounded-lg bg-green-600 px-4 py-2 text-sm text-white hover:bg-green-700">
+                    <button id="submittedDBExportBtn" onclick="exportSubmittedDBCSV()" class="inline-flex items-center gap-1.5 rounded-xl px-3.5 py-1.5 text-xs font-semibold shadow-2xs transition bg-emerald-600 text-white hover:bg-emerald-700 cursor-pointer">
                         <i class="ri-download-line"></i>
                         <span id="submittedDBExportBtnLabel">CSV出力</span>
                     </button>
@@ -50,64 +49,64 @@
         </div>
 
         <!-- Filter Bar -->
-        <div class="bg-gray-50 border border-gray-200 rounded-lg p-4 mb-4">
+        <div class="rounded-2xl border border-gray-100 bg-gray-50/60 p-4 mb-4">
             <div class="flex flex-wrap gap-3 items-end">
                 <div class="flex flex-col gap-1">
                     <label class="text-xs font-medium text-gray-600">開始日</label>
-                    <input type="date" id="sdbFilterStartDate" class="px-3 py-2 border border-gray-300 rounded-lg text-sm" oninput="sdbDebouncedLoad()">
+                    <input type="date" id="sdbFilterStartDate" class="rounded-xl border border-gray-200 bg-white px-3 py-1.5 text-xs text-gray-700 shadow-2xs focus:border-indigo-500 focus:outline-none" oninput="sdbDebouncedLoad()">
                 </div>
                 <div class="flex flex-col gap-1">
                     <label class="text-xs font-medium text-gray-600">終了日</label>
-                    <input type="date" id="sdbFilterEndDate" class="px-3 py-2 border border-gray-300 rounded-lg text-sm" oninput="sdbDebouncedLoad()">
+                    <input type="date" id="sdbFilterEndDate" class="rounded-xl border border-gray-200 bg-white px-3 py-1.5 text-xs text-gray-700 shadow-2xs focus:border-indigo-500 focus:outline-none" oninput="sdbDebouncedLoad()">
                 </div>
                 <div class="flex flex-col gap-1">
                     <label class="text-xs font-medium text-gray-600">品番</label>
-                    <input type="text" id="sdbFilterHinban" placeholder="例: 62410-30410" class="px-3 py-2 border border-gray-300 rounded-lg text-sm w-40" oninput="sdbDebouncedLoad()">
+                    <input type="text" id="sdbFilterHinban" placeholder="例: 62410-30410" class="rounded-xl border border-gray-200 bg-white px-3 py-1.5 text-xs text-gray-700 shadow-2xs focus:border-indigo-500 focus:outline-none w-40" oninput="sdbDebouncedLoad()">
                 </div>
                 <div class="flex flex-col gap-1">
                     <label class="text-xs font-medium text-gray-600">看板ID</label>
-                    <input type="text" id="sdbFilterKanbanId" placeholder="例: A947" class="px-3 py-2 border border-gray-300 rounded-lg text-sm w-28" oninput="sdbDebouncedLoad()">
+                    <input type="text" id="sdbFilterKanbanId" placeholder="例: A947" class="rounded-xl border border-gray-200 bg-white px-3 py-1.5 text-xs text-gray-700 shadow-2xs focus:border-indigo-500 focus:outline-none w-28" oninput="sdbDebouncedLoad()">
                 </div>
                 <div class="flex flex-col gap-1">
                     <label class="text-xs font-medium text-gray-600">製品名</label>
-                    <input type="text" id="sdbFilterProductName" placeholder="製品名で検索" class="px-3 py-2 border border-gray-300 rounded-lg text-sm w-40" oninput="sdbDebouncedLoad()">
+                    <input type="text" id="sdbFilterProductName" placeholder="製品名で検索" class="rounded-xl border border-gray-200 bg-white px-3 py-1.5 text-xs text-gray-700 shadow-2xs focus:border-indigo-500 focus:outline-none w-40" oninput="sdbDebouncedLoad()">
                 </div>
                 <div class="flex flex-col gap-1">
                     <label class="text-xs font-medium text-gray-600">作業者</label>
-                    <input type="text" id="sdbFilterOperator" placeholder="作業者名で検索" class="px-3 py-2 border border-gray-300 rounded-lg text-sm w-36" oninput="sdbDebouncedLoad()">
+                    <input type="text" id="sdbFilterOperator" placeholder="作業者名で検索" class="rounded-xl border border-gray-200 bg-white px-3 py-1.5 text-xs text-gray-700 shadow-2xs focus:border-indigo-500 focus:outline-none w-36" oninput="sdbDebouncedLoad()">
                 </div>
                 <div class="flex flex-col gap-1">
                     <label class="text-xs font-medium text-gray-600">LH/RH</label>
-                    <select id="sdbFilterLhRh" class="px-3 py-2 border border-gray-300 rounded-lg text-sm" onchange="loadSubmittedDB()">
-                        <option value="all">全て</option>
+                    <select id="sdbFilterLhRh" class="rounded-xl border border-gray-200 bg-white px-3 py-1.5 text-xs text-gray-700 shadow-2xs focus:border-indigo-500 focus:outline-none" onchange="loadSubmittedDB()">
+                        <option value="all">すべて</option>
                         <option value="LH">LH</option>
                         <option value="RH">RH</option>
                     </select>
                 </div>
                 <div class="flex flex-col gap-1">
                     <label class="text-xs font-medium text-gray-600">工場</label>
-                    <select id="sdbFilterFactory" class="px-3 py-2 border border-gray-300 rounded-lg text-sm min-w-28" onchange="loadSubmittedDB()">
-                        <option value="all">全て</option>
+                    <select id="sdbFilterFactory" class="rounded-xl border border-gray-200 bg-white px-3 py-1.5 text-xs text-gray-700 shadow-2xs focus:border-indigo-500 focus:outline-none min-w-28" onchange="loadSubmittedDB()">
+                        <option value="all">全工場</option>
                     </select>
                 </div>
                 <div class="flex flex-col gap-1">
                     <label class="text-xs font-medium text-gray-600">表示件数</label>
-                    <select id="sdbFilterLimit" class="px-3 py-2 border border-gray-300 rounded-lg text-sm" onchange="sdbOnLimitChange()">
+                    <select id="sdbFilterLimit" class="rounded-xl border border-gray-200 bg-white px-3 py-1.5 text-xs text-gray-700 shadow-2xs focus:border-indigo-500 focus:outline-none" onchange="sdbOnLimitChange()">
                         <option value="25">25件</option>
                         <option value="50">50件</option>
                         <option value="100" selected>100件</option>
                     </select>
                 </div>
                 <div class="flex gap-2 ml-auto items-end">
-                    <button onclick="clearSubmittedDBFilters()" class="px-3 py-2 bg-gray-200 text-gray-700 rounded-lg text-sm hover:bg-gray-300">
-                        <i class="ri-refresh-line mr-1"></i>リセット
+                    <button onclick="clearSubmittedDBFilters()" class="inline-flex items-center gap-1.5 rounded-xl px-3.5 py-1.5 text-xs font-semibold shadow-2xs transition border border-gray-200 bg-white text-gray-700 hover:bg-gray-50 hover:text-gray-900 cursor-pointer">
+                        <i class="ri-restart-line text-sm"></i>リセット
                     </button>
                 </div>
             </div>
         </div>
 
         <!-- Summary Bar -->
-        <div id="submittedDBSummary" class="hidden mb-4 p-3 bg-blue-50 border border-blue-200 rounded-lg text-sm flex flex-wrap gap-4"></div>
+        <div id="submittedDBSummary" class="hidden mb-4 p-3 bg-blue-50 border border-blue-200 rounded-xl text-xs flex flex-wrap gap-4"></div>
 
         <!-- Table -->
         <div id="submittedDBTableContainer">
@@ -116,7 +115,7 @@
 
         <!-- Pagination -->
         <div id="submittedDBPagination" class="flex items-center justify-between mt-4 hidden">
-            <div id="submittedDBPageInfo" class="text-sm text-gray-600"></div>
+            <div id="submittedDBPageInfo" class="text-xs text-gray-500"></div>
             <div class="flex gap-2" id="submittedDBPageBtns"></div>
         </div>
 
@@ -211,11 +210,11 @@
             <div class="flex justify-between items-center px-6 py-4 border-t bg-gray-50 rounded-b-2xl">
                 <span id="sdbModalFrom" class="text-xs text-gray-400"></span>
                 <div class="flex items-center gap-2">
-                    <button id="sdbModalDeleteBtn" onclick="handleSdbModalDelete()" class="hidden px-4 py-2 bg-red-600 text-white rounded-lg text-sm hover:bg-red-700">削除</button>
-                    <button id="sdbModalCancelBtn" onclick="handleSdbModalCancel()" class="hidden px-4 py-2 bg-gray-200 text-gray-700 rounded-lg text-sm hover:bg-gray-300">キャンセル</button>
-                    <button id="sdbModalSaveBtn" onclick="handleSdbModalSave()" class="hidden px-4 py-2 bg-blue-600 text-white rounded-lg text-sm hover:bg-blue-700">保存</button>
-                    <button id="sdbModalEditBtn" onclick="handleSdbModalEdit()" class="hidden px-4 py-2 bg-slate-700 text-white rounded-lg text-sm hover:bg-slate-800">編集</button>
-                    <button id="sdbModalCloseBtn" onclick="closeSdbDetail()" class="px-4 py-2 bg-gray-200 text-gray-700 rounded-lg text-sm hover:bg-gray-300">閉じる</button>
+                    <button id="sdbModalDeleteBtn" onclick="handleSdbModalDelete()" class="hidden inline-flex items-center gap-1.5 rounded-xl px-3.5 py-1.5 text-xs font-semibold shadow-2xs transition border border-rose-200 bg-rose-50 text-rose-700 hover:bg-rose-100 cursor-pointer">削除</button>
+                    <button id="sdbModalCancelBtn" onclick="handleSdbModalCancel()" class="hidden inline-flex items-center gap-1.5 rounded-xl px-3.5 py-1.5 text-xs font-semibold shadow-2xs transition border border-gray-200 bg-white text-gray-700 hover:bg-gray-50 hover:text-gray-900 cursor-pointer">キャンセル</button>
+                    <button id="sdbModalSaveBtn" onclick="handleSdbModalSave()" class="hidden inline-flex items-center gap-1.5 rounded-xl px-3.5 py-1.5 text-xs font-semibold shadow-2xs transition bg-emerald-600 text-white hover:bg-emerald-700 cursor-pointer">保存</button>
+                    <button id="sdbModalEditBtn" onclick="handleSdbModalEdit()" class="hidden inline-flex items-center gap-1.5 rounded-xl px-3.5 py-1.5 text-xs font-semibold shadow-2xs transition border border-gray-200 bg-white text-gray-700 hover:bg-gray-50 hover:text-gray-900 cursor-pointer">編集</button>
+                    <button id="sdbModalCloseBtn" onclick="closeSdbDetail()" class="inline-flex items-center gap-1.5 rounded-xl px-3.5 py-1.5 text-xs font-semibold shadow-2xs transition border border-gray-200 bg-white text-gray-700 hover:bg-gray-50 hover:text-gray-900 cursor-pointer">閉じる</button>
                 </div>
             </div>
         </div>

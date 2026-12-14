@@ -89,8 +89,8 @@
 
     <!-- Main Content -->
     <main class="flex-1 flex flex-col overflow-y-auto min-h-screen w-full md:ml-16">
-      <header class="bg-white border-b border-gray-200 p-4">
-        <div class="flex items-center justify-between">
+      <header class="bg-white border-b border-gray-200 p-4 md:h-16 md:py-0 md:flex md:items-center">
+        <div class="flex w-full items-center justify-between">
           <div class="flex flex-col md:flex-row items-start md:items-center gap-2 md:gap-4">
             <!-- Hamburger button for mobile only -->
             <button id="mobileMenuButton" class="md:hidden text-gray-600 hover:text-gray-900 focus:outline-none text-2xl p-1 rounded-lg hover:bg-gray-100 transition-colors" title="Menu">
@@ -254,8 +254,11 @@
           
         case 'user-management':
           mainContent.innerHTML = `
-            <h2 class="text-2xl font-semibold mb-4" id="userManagementTitle">${t('userManagement.title')}</h2>
-            <div class="bg-white p-6 rounded-lg shadow">
+            <div class="mb-5">
+              <h2 class="text-2xl font-semibold tracking-tight text-gray-900" id="userManagementTitle">${t('userManagement.title')}</h2>
+              <p class="mt-0.5 text-xs text-gray-500" id="userManagementSubtitle">${t('userManagement.subtitle')}</p>
+            </div>
+            <div class="bg-white rounded-2xl shadow-xs border border-gray-100 p-6">
               <div id="userTableContainer">
                 <p class="text-gray-600">${t('common.loading')}</p>
               </div>
@@ -912,30 +915,30 @@
 
       return `
         <div id="dashboardRoot" class="space-y-6">
-          <section class="rounded-2xl border border-gray-100 bg-white p-6 shadow-sm">
-            <div class="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
+          <section>
+            <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
               <div>
-                <h2 class="text-3xl font-semibold tracking-tight text-gray-900">${dashboardText('title')}</h2>
-                <p class="mt-2 max-w-3xl text-sm text-gray-500">${dashboardText('welcome')}</p>
+                <h2 class="text-2xl font-semibold tracking-tight text-gray-900">${dashboardText('title')}</h2>
+                <p class="mt-0.5 text-xs text-gray-500">${dashboardText('welcome')}</p>
               </div>
               <div class="flex flex-wrap items-center gap-2">
-                <div class="flex items-center gap-2 rounded-xl border border-gray-200 bg-gray-50 px-3 py-2 text-sm text-gray-700">
+                <div class="flex items-center gap-1.5 rounded-xl border border-gray-200 bg-white px-3 py-1.5 text-xs text-gray-700 shadow-2xs">
                   <i class="ri-building-line text-gray-400"></i>
-                  <select id="dashboardFactorySelect" onchange="handleDashboardFactoryChange(this.value)" class="bg-transparent text-sm font-medium text-gray-700 focus:outline-none cursor-pointer">
+                  <select id="dashboardFactorySelect" onchange="handleDashboardFactoryChange(this.value)" class="bg-transparent text-xs font-semibold text-gray-700 focus:outline-none cursor-pointer">
                     <option value="all">${dashboardText('allFactories') || 'All Factories'}</option>
                   </select>
                 </div>
-                <div class="rounded-xl border border-gray-200 bg-gray-50 px-3 py-2 text-sm text-gray-700">
+                <div class="flex items-center gap-1.5 rounded-xl border border-gray-200 bg-white px-3 py-1.5 text-xs text-gray-700 shadow-2xs">
                   <span class="text-gray-500">${dashboardText('lastUpdated')}:</span>
                   <span id="dashboardLastUpdated">-</span>
                 </div>
-                <button id="dashboardRefreshBtn" onclick="loadAdminDashboard()" class="inline-flex items-center gap-2 rounded-xl border border-gray-200 bg-gray-50 px-4 py-2 text-sm font-medium text-gray-700 transition hover:bg-gray-100">
+                <button id="dashboardRefreshBtn" onclick="loadAdminDashboard()" class="inline-flex items-center gap-1.5 rounded-xl border border-gray-200 bg-white px-3.5 py-1.5 text-xs font-semibold text-gray-700 shadow-2xs transition hover:bg-gray-50 hover:text-gray-900 cursor-pointer">
                   <i class="ri-refresh-line"></i>
                   <span id="dashboardRefreshLabel">${dashboardText('refresh')}</span>
                 </button>
               </div>
             </div>
-            <div id="dashboardMetaChips" class="mt-5 flex flex-wrap gap-2"></div>
+            <div id="dashboardMetaChips" class="mt-4 flex flex-wrap gap-2"></div>
           </section>
 
           <div id="dashboardError" class="hidden rounded-2xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700"></div>
@@ -955,21 +958,21 @@
             <div class="flex flex-col gap-3 border-b border-gray-100 px-6 py-4 sm:flex-row sm:items-center sm:justify-between">
               <h3 class="text-lg font-semibold text-gray-900">${dashboardText('machineTimeline') || 'Machine Timeline'}</h3>
               <div class="flex flex-wrap items-center gap-3">
-                <div class="flex items-center gap-1.5 rounded-lg border border-gray-200 bg-white px-2.5 py-1 text-sm text-gray-700 shadow-sm">
+                <div class="flex items-center gap-1.5 rounded-xl border border-gray-200 bg-white px-3 py-1.5 text-xs text-gray-700 shadow-2xs">
                   <i class="ri-building-line text-gray-400"></i>
-                  <select id="dashboardTimelineFactorySelect" onchange="handleDashboardTimelineFactoryChange(this.value)" class="bg-transparent text-sm font-medium text-gray-700 focus:outline-none cursor-pointer">
+                  <select id="dashboardTimelineFactorySelect" onchange="handleDashboardTimelineFactoryChange(this.value)" class="bg-transparent text-xs font-semibold text-gray-700 focus:outline-none cursor-pointer">
                     <option value="all">${dashboardText('allFactories') || 'All Factories'}</option>
                   </select>
                 </div>
                 <div class="flex items-center gap-2 text-sm text-gray-600">
                   <label for="dashboardTimelineStart" class="text-xs font-medium text-gray-500">${dashboardText('from') || 'From'}</label>
-                  <input id="dashboardTimelineStart" type="time" class="rounded-lg border border-gray-200 bg-white px-2.5 py-1 text-sm text-gray-700 shadow-sm focus:border-indigo-500 focus:outline-none" value="${dashboardGetTimelineShift().start}" onchange="handleDashboardTimelineShiftChange()">
+                  <input id="dashboardTimelineStart" type="time" class="rounded-xl border border-gray-200 bg-white px-3 py-1.5 text-xs text-gray-700 shadow-2xs focus:border-indigo-500 focus:outline-none" value="${dashboardGetTimelineShift().start}" onchange="handleDashboardTimelineShiftChange()">
                 </div>
                 <div class="flex items-center gap-2 text-sm text-gray-600">
                   <label for="dashboardTimelineEnd" class="text-xs font-medium text-gray-500">${dashboardText('to') || 'To'}</label>
-                  <input id="dashboardTimelineEnd" type="time" class="rounded-lg border border-gray-200 bg-white px-2.5 py-1 text-sm text-gray-700 shadow-sm focus:border-indigo-500 focus:outline-none" value="${dashboardGetTimelineShift().end}" onchange="handleDashboardTimelineShiftChange()">
+                  <input id="dashboardTimelineEnd" type="time" class="rounded-xl border border-gray-200 bg-white px-3 py-1.5 text-xs text-gray-700 shadow-2xs focus:border-indigo-500 focus:outline-none" value="${dashboardGetTimelineShift().end}" onchange="handleDashboardTimelineShiftChange()">
                 </div>
-                <button onclick="resetDashboardTimelineShift()" title="${dashboardText('resetShift') || 'Reset'}" class="inline-flex items-center gap-1.5 rounded-lg border border-gray-200 bg-white px-2.5 py-1.5 text-xs font-medium text-gray-600 shadow-sm transition hover:bg-gray-50 hover:text-gray-900">
+                <button onclick="resetDashboardTimelineShift()" title="${dashboardText('resetShift') || 'Reset'}" class="inline-flex items-center gap-1.5 rounded-xl border border-gray-200 bg-white px-3.5 py-1.5 text-xs font-semibold text-gray-700 shadow-2xs transition hover:bg-gray-50 hover:text-gray-900 cursor-pointer">
                   <i class="ri-restart-line"></i>
                   <span>${dashboardText('resetShift') || 'Reset'}</span>
                 </button>
@@ -1299,18 +1302,18 @@
         <div class="overflow-x-auto px-4">
           <table class="min-w-[1240px] w-full border-separate border-spacing-0 text-sm">
             <thead>
-              <tr class="text-left text-xs font-semibold text-gray-700 bg-gray-50/50">
-                <th class="sticky top-0 z-10 border-b border-gray-200 bg-white px-4 py-3">${copy.headers.machine}</th>
-                <th class="sticky top-0 z-10 border-b border-gray-200 bg-white px-4 py-3">${copy.headers.product}</th>
-                <th class="sticky top-0 z-10 border-b border-gray-200 bg-white px-4 py-3">${copy.headers.kanban}</th>
-                <th class="sticky top-0 z-10 border-b border-gray-200 bg-white px-4 py-3">${copy.headers.operators}</th>
-                <th class="sticky top-0 z-10 border-b border-gray-200 bg-white px-4 py-3">${copy.headers.target}</th>
-                <th class="sticky top-0 z-10 border-b border-gray-200 bg-white px-4 py-3">${copy.headers.start}</th>
-                <th class="sticky top-0 z-10 border-b border-gray-200 bg-white px-4 py-3">${copy.headers.elapsed}</th>
-                <th class="sticky top-0 z-10 border-b border-gray-200 bg-white px-4 py-3">${copy.headers.stopped}</th>
-                <th class="sticky top-0 z-10 border-b border-gray-200 bg-white px-4 py-3">${copy.headers.currentCount}</th>
-                <th class="sticky top-0 z-10 border-b border-gray-200 bg-white px-4 py-3">${copy.headers.efficiency}</th>
-                <th class="sticky top-0 z-10 border-b border-gray-200 bg-white px-4 py-3">${copy.headers.piecesPerHour}</th>
+              <tr class="text-left">
+                <th class="sticky top-0 z-10 border-b border-gray-100 bg-gray-50 px-3 py-2 text-xs font-semibold text-gray-600 whitespace-nowrap">${copy.headers.machine}</th>
+                <th class="sticky top-0 z-10 border-b border-gray-100 bg-gray-50 px-3 py-2 text-xs font-semibold text-gray-600 whitespace-nowrap">${copy.headers.product}</th>
+                <th class="sticky top-0 z-10 border-b border-gray-100 bg-gray-50 px-3 py-2 text-xs font-semibold text-gray-600 whitespace-nowrap">${copy.headers.kanban}</th>
+                <th class="sticky top-0 z-10 border-b border-gray-100 bg-gray-50 px-3 py-2 text-xs font-semibold text-gray-600 whitespace-nowrap">${copy.headers.operators}</th>
+                <th class="sticky top-0 z-10 border-b border-gray-100 bg-gray-50 px-3 py-2 text-xs font-semibold text-gray-600 whitespace-nowrap">${copy.headers.target}</th>
+                <th class="sticky top-0 z-10 border-b border-gray-100 bg-gray-50 px-3 py-2 text-xs font-semibold text-gray-600 whitespace-nowrap">${copy.headers.start}</th>
+                <th class="sticky top-0 z-10 border-b border-gray-100 bg-gray-50 px-3 py-2 text-xs font-semibold text-gray-600 whitespace-nowrap">${copy.headers.elapsed}</th>
+                <th class="sticky top-0 z-10 border-b border-gray-100 bg-gray-50 px-3 py-2 text-xs font-semibold text-gray-600 whitespace-nowrap">${copy.headers.stopped}</th>
+                <th class="sticky top-0 z-10 border-b border-gray-100 bg-gray-50 px-3 py-2 text-xs font-semibold text-gray-600 whitespace-nowrap">${copy.headers.currentCount}</th>
+                <th class="sticky top-0 z-10 border-b border-gray-100 bg-gray-50 px-3 py-2 text-xs font-semibold text-gray-600 whitespace-nowrap">${copy.headers.efficiency}</th>
+                <th class="sticky top-0 z-10 border-b border-gray-100 bg-gray-50 px-3 py-2 text-xs font-semibold text-gray-600 whitespace-nowrap">${copy.headers.piecesPerHour}</th>
               </tr>
             </thead>
             <tbody>
