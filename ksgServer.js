@@ -2792,6 +2792,19 @@ function escapeSubmittedDBRegex(value = '') {
     return String(value).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 }
 
+// Analytics factory filter: `factory` may repeat (?factory=A&factory=B) to combine
+// several factories; missing / 'all' = every factory combined.
+function parseAnalyticsFactoryList(value) {
+    const values = Array.isArray(value) ? value : [value];
+    return [...new Set(values.map(v => String(v ?? '').trim()).filter(v => v && v !== 'all'))];
+}
+
+function buildAnalyticsFactoryMatch(value) {
+    const list = parseAnalyticsFactoryList(value);
+    if (list.length === 0) return null;
+    return list.length === 1 ? list[0] : { $in: list };
+}
+
 function buildSubmittedDBAnalyticsFilter(query = {}) {
     const filter = {
         is_deleted: { $ne: true }
@@ -2808,7 +2821,7 @@ function buildSubmittedDBAnalyticsFilter(query = {}) {
     const kanbanId = String(query.kanbanId ?? '').trim();
     const source = String(query.source ?? '').trim();
     const lhRh = String(query.lhRh ?? '').trim();
-    const factory = String(query.factory ?? '').trim();
+    const factoryMatch = buildAnalyticsFactoryMatch(query.factory);
 
     if (hinban) {
         filter.hinban = { $regex: escapeSubmittedDBRegex(hinban), $options: 'i' };
@@ -2831,8 +2844,8 @@ function buildSubmittedDBAnalyticsFilter(query = {}) {
     if (lhRh && lhRh !== 'all') {
         filter.lh_rh = lhRh;
     }
-    if (factory && factory !== 'all') {
-        filter.工場 = factory;
+    if (factoryMatch) {
+        filter.工場 = factoryMatch;
     }
 
     return filter;
@@ -3938,9 +3951,9 @@ app.get('/api/admin/analytics', validateSubmittedDBAccess, async (req, res) => {
         const db = mongoClient.db(req.dbName || 'KSG');
         const collection = db.collection('submittedDB');
         const filter = buildSubmittedDBAnalyticsFilter(req.query);
-        const requestedFactory = String(req.query.factory ?? '').trim();
-        const machineNamePipeline = (requestedFactory && requestedFactory !== 'all')
-            ? [{ $match: { 工場: requestedFactory } }, { $group: { _id: "$submitted_from" } }]
+        const requestedFactoryMatch = buildAnalyticsFactoryMatch(req.query.factory);
+        const machineNamePipeline = requestedFactoryMatch
+            ? [{ $match: { 工場: requestedFactoryMatch } }, { $group: { _id: "$submitted_from" } }]
             : [{ $group: { _id: "$submitted_from" } }];
         const [records, uniqueAllSourcesDocs] = await Promise.all([
             collection.find(filter).sort({ date_year: 1, date_month: 1, date_day: 1, timestamp: 1 }).toArray(),
@@ -4533,7 +4546,8 @@ app.get('/api/admin/analytics', validateSubmittedDBAccess, async (req, res) => {
                 kanbanId: String(req.query.kanbanId ?? '').trim(),
                 source: String(req.query.source ?? '').trim(),
                 lhRh: String(req.query.lhRh ?? '').trim(),
-                factory: requestedFactory,
+                factory: parseAnalyticsFactoryList(req.query.factory).join(' + '),
+                factories: parseAnalyticsFactoryList(req.query.factory),
                 focusOperator: resolvedFocusOperator
             },
             viewerRole: req.userRole,
@@ -4587,6 +4601,7 @@ async function handleAnalyticsMoMRequest(req, res) {
         const hinban = String(req.query.hinban || '').trim();
         const lhRh = String(req.query.lhRh || 'all').trim();
         const operator = String(req.query.operator || '').trim();
+        const factoryMatch = buildAnalyticsFactoryMatch(req.query.factory);
 
         // Calculate start and end dates for both months
         const [yA, mA] = monthA.split('-').map(Number);
@@ -4608,6 +4623,7 @@ async function handleAnalyticsMoMRequest(req, res) {
 
         const dateExpr = buildSubmittedDBDateRangeExpr(overallStart, overallEnd);
         if (dateExpr) filter.$expr = dateExpr;
+        if (factoryMatch) filter.工場 = factoryMatch;
 
         if (type === 'machine' && machine && machine !== 'all') {
             filter.submitted_from = machine;
@@ -4626,7 +4642,8 @@ async function handleAnalyticsMoMRequest(req, res) {
         const [records, optionsDoc] = await Promise.all([
             collection.find(filter).sort({ date_year: 1, date_month: 1, date_day: 1, timestamp: 1 }).toArray(),
             collection.aggregate([
-                { $match: { is_deleted: { $ne: true } } },
+                // Dropdown options follow the factory selection too
+                { $match: factoryMatch ? { is_deleted: { $ne: true }, 工場: factoryMatch } : { is_deleted: { $ne: true } } },
                 {
                     $group: {
                         _id: null,
@@ -5047,7 +5064,7 @@ async function handleAnalyticsProductivityRequest(req, res) {
         const defaultWarning = Number(req.query.warning) > 0 ? Number(req.query.warning) : 210;
         const requestedSource = String(req.query.source ?? '').trim();
         const requestedOperator = String(req.query.operator ?? '').trim();
-        const requestedFactory = String(req.query.factory ?? '').trim();
+        const requestedFactoryMatch = buildAnalyticsFactoryMatch(req.query.factory);
 
         // Load masterDB records for product-level 目標 and 警戒 settings
         const masterCollection = db.collection('masterDB');
@@ -5087,8 +5104,8 @@ async function handleAnalyticsProductivityRequest(req, res) {
             date_year: targetYear,
             date_month: targetMonth
         };
-        if (requestedFactory && requestedFactory !== 'all') {
-            baseMonthFilter['工場'] = requestedFactory;
+        if (requestedFactoryMatch) {
+            baseMonthFilter['工場'] = requestedFactoryMatch;
         }
 
         // Fetch available sources and operators for filter options (without using .distinct to comply with MongoDB apiStrict:true)

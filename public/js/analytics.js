@@ -21,6 +21,11 @@ let analyticsRequestId = 0;
 let analyticsCharts = {};
 let analyticsActiveTab = 'productivity';
 let analyticsData = null;
+// Factory picker (shared by every tab): [] = all factories combined,
+// one name = that factory only, several names = those factories combined.
+let analyticsSelectedFactories = [];
+let analyticsFactoryOptions = [];
+let analyticsFactoryMenuDraft = null;
 const ANALYTICS_SHIFT_STORAGE_KEY = 'analyticsWorkerShiftProfile';
 const ANALYTICS_DEFAULT_SHIFT_LABEL = '__analytics_default_shift__';
 const analyticsDefaultShiftProfile = Object.freeze({
@@ -420,7 +425,6 @@ function analyticsBuildParams() {
 
   const operator = document.getElementById('analyticsOperator')?.value.trim() || '';
   const source = document.getElementById('analyticsSource')?.value || 'all';
-  const factory = document.getElementById('analyticsFactory')?.value || 'all';
   const lhRh = document.getElementById('analyticsLhRh')?.value || 'all';
   const focusOperator = document.getElementById('analyticsFocusOperator')?.value || '';
 
@@ -430,12 +434,123 @@ function analyticsBuildParams() {
   if (productName) params.set('productName', productName);
   if (operator) params.set('operator', operator);
   if (source && source !== 'all') params.set('source', source);
-  if (factory && factory !== 'all') params.set('factory', factory);
+  analyticsAppendFactoryParams(params);
   if (lhRh && lhRh !== 'all') params.set('lhRh', lhRh);
   if (focusOperator) params.set('focusOperator', focusOperator);
 
   return params;
 }
+
+// ------------------------------------------------------------
+// Factory picker (separate or combine factories, all tabs)
+// ------------------------------------------------------------
+
+function analyticsAppendFactoryParams(params) {
+  analyticsSelectedFactories.forEach(name => params.append('factory', name));
+  return params;
+}
+
+function analyticsGetFactorySelectionLabel(list = analyticsSelectedFactories) {
+  if (!list.length) return t('analytics.filters.allFactories');
+  if (list.length === 1) return list[0];
+  return list.join(' + ');
+}
+
+function analyticsUpdateFactoryPickerLabel() {
+  const labelEl = document.getElementById('analyticsFactoryButtonLabel');
+  const hintEl = document.getElementById('analyticsFactoryHint');
+  const list = analyticsSelectedFactories;
+  if (labelEl) {
+    labelEl.textContent = list.length > 2
+      ? `${list[0]} + ${list.length - 1}`
+      : analyticsGetFactorySelectionLabel(list);
+    labelEl.title = analyticsGetFactorySelectionLabel(list);
+  }
+  if (hintEl) {
+    if (!list.length) hintEl.textContent = t('analytics.filters.factoryHintAll');
+    else if (list.length === 1) hintEl.textContent = t('analytics.filters.factoryHintOne');
+    else hintEl.textContent = t('analytics.filters.factoryHintCombined').replace('{count}', list.length);
+  }
+}
+
+function analyticsRenderFactoryMenu() {
+  const listEl = document.getElementById('analyticsFactoryMenuList');
+  const allEl = document.getElementById('analyticsFactoryAll');
+  const draft = analyticsFactoryMenuDraft || analyticsSelectedFactories;
+  if (allEl) allEl.checked = draft.length === 0;
+  if (!listEl) return;
+  if (!analyticsFactoryOptions.length) {
+    listEl.innerHTML = `<p class="px-2 py-1.5 text-xs text-gray-400">${analyticsEscapeHtml(t('analytics.filters.factoryNone'))}</p>`;
+    return;
+  }
+  listEl.innerHTML = analyticsFactoryOptions.map((name, index) => `
+    <label class="flex cursor-pointer items-center gap-2 rounded-lg px-2 py-1.5 text-sm text-gray-700 hover:bg-gray-50">
+      <input type="checkbox" data-factory-index="${index}" onchange="handleAnalyticsFactoryToggle(this)" class="h-4 w-4 rounded border-gray-300 text-indigo-600" ${draft.includes(name) ? 'checked' : ''}>
+      <span>${analyticsEscapeHtml(name)}</span>
+    </label>`).join('');
+}
+
+function toggleAnalyticsFactoryMenu(event) {
+  if (event) event.stopPropagation();
+  const menu = document.getElementById('analyticsFactoryMenu');
+  if (!menu) return;
+  if (menu.classList.contains('hidden')) {
+    analyticsFactoryMenuDraft = analyticsSelectedFactories.slice();
+    analyticsRenderFactoryMenu();
+    menu.classList.remove('hidden');
+  } else {
+    closeAnalyticsFactoryMenu(true);
+  }
+}
+
+function handleAnalyticsFactoryToggle(input) {
+  const name = analyticsFactoryOptions[Number(input.getAttribute('data-factory-index'))];
+  if (!name) return;
+  const draft = new Set(analyticsFactoryMenuDraft || analyticsSelectedFactories);
+  if (input.checked) draft.add(name); else draft.delete(name);
+  // Keep the master-list order; ticking every factory is the same as "all"
+  let next = analyticsFactoryOptions.filter(f => draft.has(f));
+  if (next.length === analyticsFactoryOptions.length) next = [];
+  analyticsFactoryMenuDraft = next;
+  analyticsRenderFactoryMenu();
+}
+
+function handleAnalyticsFactoryAllToggle() {
+  analyticsFactoryMenuDraft = [];
+  analyticsRenderFactoryMenu();
+}
+
+// apply=true reloads when the selection changed
+function closeAnalyticsFactoryMenu(apply = true) {
+  const menu = document.getElementById('analyticsFactoryMenu');
+  if (!menu || menu.classList.contains('hidden')) return;
+  menu.classList.add('hidden');
+  const draft = analyticsFactoryMenuDraft;
+  analyticsFactoryMenuDraft = null;
+  if (!apply || !draft) return;
+  const changed = draft.length !== analyticsSelectedFactories.length
+    || draft.some((name, i) => name !== analyticsSelectedFactories[i]);
+  if (!changed) return;
+  analyticsSelectedFactories = draft;
+  analyticsUpdateFactoryPickerLabel();
+  analyticsSaveViewState();
+  loadAnalytics();
+}
+
+function analyticsSetFactoryOptions(names = []) {
+  analyticsFactoryOptions = [...new Set(names.map(n => String(n ?? '').trim()).filter(Boolean))];
+  // Drop saved factories that no longer exist
+  const kept = analyticsSelectedFactories.filter(f => analyticsFactoryOptions.includes(f));
+  const changed = kept.length !== analyticsSelectedFactories.length;
+  analyticsSelectedFactories = kept.length === analyticsFactoryOptions.length ? [] : kept;
+  analyticsUpdateFactoryPickerLabel();
+  return changed;
+}
+
+document.addEventListener('click', event => {
+  const picker = document.getElementById('analyticsFactoryPicker');
+  if (picker && !picker.contains(event.target)) closeAnalyticsFactoryMenu(true);
+});
 
 function analyticsSetError(message = '') {
   const errorEl = document.getElementById('analyticsError');
@@ -576,7 +691,7 @@ function renderAnalyticsMeta(filters, summary, generatedAt, shiftProfileInput) {
     }
   ];
 
-  if (filters.factory && filters.factory !== 'all') chips.push({ label: t('analytics.filters.factory'), value: analyticsEscapeHtml(filters.factory), tone: 'border-indigo-100 bg-indigo-50' });
+  if (analyticsSelectedFactories.length) chips.push({ label: t('analytics.filters.factory'), value: analyticsEscapeHtml(analyticsGetFactorySelectionLabel()), tone: 'border-indigo-100 bg-indigo-50' });
   if (filters.source) chips.push({ label: t('analytics.meta.machine'), value: analyticsEscapeHtml(filters.source), tone: 'border-gray-200 bg-white' });
   if (filters.lhRh) chips.push({ label: t('analytics.meta.direction'), value: analyticsEscapeHtml(filters.lhRh), tone: 'border-gray-200 bg-white' });
   if (filters.hinban) chips.push({ label: t('analytics.meta.hinban'), value: analyticsEscapeHtml(filters.hinban), tone: 'border-gray-200 bg-white' });
@@ -920,6 +1035,7 @@ async function loadAnalyticsProductivity() {
     if (operator && operator !== 'all') params.set('operator', operator);
     if (target != null) params.set('target', target);
     if (warning != null) params.set('warning', warning);
+    analyticsAppendFactoryParams(params);
 
     const response = await fetch(`${API_URL}/api/admin/analytics/productivity?${params.toString()}`, {
       headers: analyticsGetAuthHeaders()
@@ -3115,6 +3231,8 @@ async function loadAnalyticsMoM() {
     } else if (analyticsMoMSubTab === 'workers') {
       url += `&operator=${encodeURIComponent(analyticsMoMWorker || '')}`;
     }
+    const factoryQuery = analyticsAppendFactoryParams(new URLSearchParams()).toString();
+    if (factoryQuery) url += `&${factoryQuery}`;
 
     const res = await fetch(url, { headers: analyticsGetAuthHeaders() });
     const result = await res.json();
@@ -6732,7 +6850,7 @@ function analyticsSaveViewState() {
       startDate: document.getElementById('analyticsStartDate')?.value || '',
       endDate: document.getElementById('analyticsEndDate')?.value || '',
       source: document.getElementById('analyticsSource')?.value || 'all',
-      factory: document.getElementById('analyticsFactory')?.value || 'all',
+      factories: analyticsSelectedFactories.slice(),
       lhRh: document.getElementById('analyticsLhRh')?.value || 'all',
       hinban: document.getElementById('analyticsHinban')?.value || '',
       productName: document.getElementById('analyticsProductName')?.value || '',
@@ -6762,7 +6880,13 @@ function analyticsRestoreViewState() {
     assign('analyticsProductName', stored.productName);
     assign('analyticsOperator', stored.operator);
     // Select values restored after options load; stash for later
-    window.__analyticsPendingSelects = { source: stored.source, factory: stored.factory, lhRh: stored.lhRh, productCombined: stored.productCombined };
+    // Factories: new list format, or the old single-select value
+    const storedFactories = Array.isArray(stored.factories)
+      ? stored.factories
+      : (stored.factory && stored.factory !== 'all' ? [stored.factory] : []);
+    analyticsSelectedFactories = storedFactories.map(f => String(f ?? '').trim()).filter(Boolean);
+    analyticsUpdateFactoryPickerLabel();
+    window.__analyticsPendingSelects = { source: stored.source, lhRh: stored.lhRh, productCombined: stored.productCombined };
   } catch (error) {
     console.warn('analytics view state restore error:', error);
   }
@@ -6821,7 +6945,7 @@ async function loadAnalyticsFilterOptions() {
 
     const options = result.options || {};
     analyticsPopulateSelect('analyticsSource', options.sources || [], t('analytics.filters.allSources'));
-    analyticsPopulateSelect('analyticsFactory', options.factories || [], t('analytics.filters.allFactories'));
+    const factoriesChanged = analyticsSetFactoryOptions(options.factories || []);
     analyticsPopulateSelect('analyticsFocusOperator', options.operators || [], t('analytics.filters.autoTopWorker'), true);
     analyticsPopulateSelect('analyticsOperator', options.operators || [], t('analytics.filters.searchOperator'), true);
 
@@ -6861,10 +6985,11 @@ async function loadAnalyticsFilterOptions() {
         }
       };
       applySaved('analyticsSource', pending.source);
-      applySaved('analyticsFactory', pending.factory);
       applySaved('analyticsLhRh', pending.lhRh);
       applySaved('analyticsProductCombined', pending.productCombined);
-      if (changed) loadAnalytics();
+      if (changed || factoriesChanged) loadAnalytics();
+    } else if (factoriesChanged) {
+      loadAnalytics();
     }
   } catch (error) {
     console.error('analytics filter options error:', error);
@@ -6923,8 +7048,8 @@ function resetAnalyticsFilters() {
   const lhRhEl = document.getElementById('analyticsLhRh');
   const focusOperatorEl = document.getElementById('analyticsFocusOperator');
   if (sourceEl) sourceEl.value = 'all';
-  const factoryEl = document.getElementById('analyticsFactory');
-  if (factoryEl) factoryEl.value = 'all';
+  analyticsSelectedFactories = [];
+  analyticsUpdateFactoryPickerLabel();
   if (lhRhEl) lhRhEl.value = 'all';
   if (focusOperatorEl) focusOperatorEl.value = '';
 
@@ -6979,11 +7104,8 @@ function analyticsUpdateFilterOptionLabels() {
     if (allOpt) allOpt.textContent = t('analytics.filters.allSources');
   }
 
-  const factorySelect = document.getElementById('analyticsFactory');
-  if (factorySelect) {
-    const allOpt = factorySelect.querySelector('option[value="all"]');
-    if (allOpt) allOpt.textContent = t('analytics.filters.allFactories');
-  }
+  analyticsUpdateFactoryPickerLabel();
+  if (!document.getElementById('analyticsFactoryMenu')?.classList.contains('hidden')) analyticsRenderFactoryMenu();
 
   const lhRhSelect = document.getElementById('analyticsLhRh');
   if (lhRhSelect) {
@@ -7179,6 +7301,7 @@ function initializeAnalytics(targetTab = null) {
   if (!root) return;
   if (typeof applyTranslations === 'function') applyTranslations(root);
   analyticsRestoreViewState();
+  analyticsUpdateFactoryPickerLabel();
 
   // URL hash route takes priority over stored tab
   const hashSubtab = targetTab || (window.location.hash && window.location.hash.startsWith('#analytics/') ? window.location.hash.split('/')[1] : null);
@@ -7210,6 +7333,10 @@ window.addEventListener('resize', () => {
 });
 
 window.initializeAnalytics = initializeAnalytics;
+window.toggleAnalyticsFactoryMenu = toggleAnalyticsFactoryMenu;
+window.handleAnalyticsFactoryToggle = handleAnalyticsFactoryToggle;
+window.handleAnalyticsFactoryAllToggle = handleAnalyticsFactoryAllToggle;
+window.closeAnalyticsFactoryMenu = closeAnalyticsFactoryMenu;
 window.loadAnalytics = loadAnalytics;
 window.resetAnalyticsFilters = resetAnalyticsFilters;
 window.handleAnalyticsShiftChange = handleAnalyticsShiftChange;
