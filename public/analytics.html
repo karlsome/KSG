@@ -104,25 +104,26 @@
     }
   </style>
 
-  <section class="rounded-2xl border border-gray-100 bg-white p-6 shadow-sm">
-    <div class="flex flex-col gap-5">
-      <div class="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
-        <div>
-          <h2 class="text-3xl font-semibold tracking-tight text-gray-900" data-i18n="analytics.title">Analytics</h2>
-          <p class="mt-2 max-w-3xl text-sm text-gray-500" data-i18n="analytics.description">Organized by what an admin actually needs to answer: overall health, worker performance, machine stability, quality risks, and product behavior.</p>
-        </div>
-        <div class="flex flex-wrap items-center gap-2">
-          <div class="rounded-xl border border-gray-200 bg-gray-50 px-3 py-2 text-sm text-gray-700">
-            <span class="text-gray-500" data-i18n="analytics.lastUpdated">Last updated:</span>
-            <span id="analyticsLastUpdated">-</span>
-          </div>
-          <button id="analyticsRefreshBtn" onclick="loadAnalytics()" class="inline-flex items-center gap-2 rounded-xl border border-gray-200 bg-gray-50 px-4 py-2 text-sm font-medium text-gray-700 transition hover:bg-gray-100">
-            <i class="ri-refresh-line"></i>
-            <span id="analyticsRefreshLabel" data-i18n="analytics.refresh">Refresh</span>
-          </button>
-        </div>
+  <!-- Page header (same layout as マスターDB). margin-top:0 because the <style> above counts for space-y -->
+  <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between" style="margin-top:0">
+    <div>
+      <h2 class="text-2xl font-semibold tracking-tight text-gray-900" data-i18n="analytics.title">Analytics</h2>
+      <p class="mt-0.5 text-xs text-gray-500" data-i18n="analytics.description">Organized by what an admin actually needs to answer: overall health, worker performance, machine stability, quality risks, and product behavior.</p>
+    </div>
+    <div class="flex flex-wrap items-center gap-2">
+      <div class="rounded-xl border border-gray-200 bg-white px-3 py-1.5 text-xs text-gray-700 shadow-2xs">
+        <span class="text-gray-500" data-i18n="analytics.lastUpdated">Last updated:</span>
+        <span id="analyticsLastUpdated">-</span>
       </div>
+      <button id="analyticsRefreshBtn" onclick="loadAnalytics()" class="inline-flex items-center gap-1.5 rounded-xl border border-gray-200 bg-white px-3.5 py-1.5 text-xs font-semibold text-gray-700 shadow-2xs transition hover:bg-gray-50 hover:text-gray-900 cursor-pointer">
+        <i class="ri-refresh-line text-sm"></i>
+        <span id="analyticsRefreshLabel" data-i18n="analytics.refresh">Refresh</span>
+      </button>
+    </div>
+  </div>
 
+  <section class="rounded-2xl border border-gray-100 bg-white p-6 shadow-sm" style="margin-top:1.25rem">
+    <div class="flex flex-col gap-5">
       <div class="flex flex-wrap gap-2 border-b border-gray-100 pb-2" id="analyticsTabButtons">
         <button type="button" data-analytics-tab="productivity" onclick="setAnalyticsTab('productivity')" class="analytics-tab-btn inline-flex items-center gap-2 rounded-xl px-4 py-3 text-sm font-medium transition">
           <i class="ri-line-chart-line"></i>
@@ -154,24 +155,50 @@
         </button>
       </div>
 
+      <!-- Factory picker: shared by every tab. One factory = that factory only; several / none = combined -->
+      <div id="analyticsFactoryBar" class="flex flex-wrap items-center gap-3 rounded-2xl border border-indigo-100 bg-indigo-50/40 px-4 py-3">
+        <span class="inline-flex items-center gap-1.5 text-sm font-semibold text-gray-700">
+          <i class="ri-building-2-line text-indigo-600"></i>
+          <span data-i18n="analytics.filters.factory">Factory</span>
+        </span>
+        <div class="relative" id="analyticsFactoryPicker">
+          <button type="button" id="analyticsFactoryButton" onclick="toggleAnalyticsFactoryMenu(event)" class="inline-flex min-w-[200px] items-center justify-between gap-2 rounded-xl border border-gray-200 bg-white px-3 py-1.5 text-xs font-semibold text-gray-700 shadow-2xs hover:border-indigo-400 cursor-pointer">
+            <span id="analyticsFactoryButtonLabel">All factories</span>
+            <i class="ri-arrow-down-s-line text-gray-400"></i>
+          </button>
+          <div id="analyticsFactoryMenu" class="hidden absolute left-0 z-40 mt-2 w-72 rounded-xl border border-gray-200 bg-white p-2 shadow-lg">
+            <label class="flex cursor-pointer items-center gap-2 rounded-lg px-2 py-1.5 text-sm font-semibold text-gray-800 hover:bg-gray-50">
+              <input type="checkbox" id="analyticsFactoryAll" onchange="handleAnalyticsFactoryAllToggle()" class="h-4 w-4 rounded border-gray-300 text-indigo-600">
+              <span data-i18n="analytics.filters.allFactoriesCombined">All factories (combined)</span>
+            </label>
+            <div class="my-1 border-t border-gray-100"></div>
+            <div id="analyticsFactoryMenuList" class="max-h-64 overflow-y-auto"></div>
+            <div class="mt-2 flex justify-end border-t border-gray-100 pt-2">
+              <button type="button" onclick="closeAnalyticsFactoryMenu(true)" class="rounded-lg bg-indigo-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-indigo-700" data-i18n="analytics.filters.factoryApply">Apply</button>
+            </div>
+          </div>
+        </div>
+        <span id="analyticsFactoryHint" class="text-xs text-gray-500"></span>
+      </div>
+
       <div id="analyticsGlobalFilterCard" class="rounded-2xl border border-gray-100 bg-gray-50 p-4">
         <div class="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
           <!-- Always shown: Date Range -->
           <div id="filter-container-date" class="grid grid-cols-2 gap-4 col-span-1 md:col-span-2 lg:col-span-1">
             <label class="block text-sm font-medium text-gray-700">
               <span data-i18n="analytics.filters.startDate">Start date</span>
-              <input id="analyticsStartDate" type="date" class="mt-2 w-full rounded-xl border border-gray-200 bg-white px-3 py-2 text-sm text-gray-700" onkeydown="handleAnalyticsFilterKeydown(event)">
+              <input id="analyticsStartDate" type="date" class="mt-2 w-full rounded-xl border border-gray-200 bg-white px-3 py-1.5 text-xs text-gray-700 shadow-2xs focus:border-indigo-500 focus:outline-none" onkeydown="handleAnalyticsFilterKeydown(event)">
             </label>
             <label class="block text-sm font-medium text-gray-700">
               <span data-i18n="analytics.filters.endDate">End date</span>
-              <input id="analyticsEndDate" type="date" class="mt-2 w-full rounded-xl border border-gray-200 bg-white px-3 py-2 text-sm text-gray-700" onkeydown="handleAnalyticsFilterKeydown(event)">
+              <input id="analyticsEndDate" type="date" class="mt-2 w-full rounded-xl border border-gray-200 bg-white px-3 py-1.5 text-xs text-gray-700 shadow-2xs focus:border-indigo-500 focus:outline-none" onkeydown="handleAnalyticsFilterKeydown(event)">
             </label>
           </div>
 
           <!-- Contextual: Machine Source -->
           <label id="filter-container-source" class="block text-sm font-medium text-gray-700">
             <span data-i18n="analytics.filters.machineSource">Machine source</span>
-            <select id="analyticsSource" class="mt-2 w-full rounded-xl border border-gray-200 bg-white px-3 py-2 text-sm text-gray-700" onchange="loadAnalytics()">
+            <select id="analyticsSource" class="mt-2 w-full rounded-xl border border-gray-200 bg-white px-3 py-1.5 text-xs text-gray-700 shadow-2xs focus:border-indigo-500 focus:outline-none" onchange="loadAnalytics()">
               <option value="all" data-i18n="analytics.filters.allSources">All sources</option>
             </select>
           </label>
@@ -179,7 +206,7 @@
           <!-- Contextual: LH/RH -->
           <label id="filter-container-lhrh" class="block text-sm font-medium text-gray-700">
             <span data-i18n="analytics.filters.lhRh">LH/RH</span>
-            <select id="analyticsLhRh" class="mt-2 w-full rounded-xl border border-gray-200 bg-white px-3 py-2 text-sm text-gray-700" onchange="loadAnalytics()">
+            <select id="analyticsLhRh" class="mt-2 w-full rounded-xl border border-gray-200 bg-white px-3 py-1.5 text-xs text-gray-700 shadow-2xs focus:border-indigo-500 focus:outline-none" onchange="loadAnalytics()">
               <option value="all" data-i18n="analytics.filters.allDirections">All directions</option>
               <option value="LH">LH</option>
               <option value="RH">RH</option>
@@ -189,7 +216,7 @@
           <!-- Contextual: Product / Hinban (Combined) -->
           <label id="filter-container-product" class="block text-sm font-medium text-gray-700">
             <span data-i18n="analytics.filters.product">Product / Hinban</span>
-            <select id="analyticsProductCombined" class="mt-2 w-full rounded-xl border border-gray-200 bg-white px-3 py-2 text-sm text-gray-700" onchange="loadAnalytics()">
+            <select id="analyticsProductCombined" class="mt-2 w-full rounded-xl border border-gray-200 bg-white px-3 py-1.5 text-xs text-gray-700 shadow-2xs focus:border-indigo-500 focus:outline-none" onchange="loadAnalytics()">
               <option value="" data-i18n="analytics.filters.filterByProduct">Filter by product or hinban</option>
             </select>
             <!-- Hidden inputs to keep backward compatibility with getFilters logic -->
@@ -200,7 +227,7 @@
           <!-- Contextual: Worker -->
           <label id="filter-container-operator" class="block text-sm font-medium text-gray-700">
             <span data-i18n="analytics.filters.workerContains">Worker contains</span>
-            <select id="analyticsOperator" class="mt-2 w-full rounded-xl border border-gray-200 bg-white px-3 py-2 text-sm text-gray-700" onchange="loadAnalytics()">
+            <select id="analyticsOperator" class="mt-2 w-full rounded-xl border border-gray-200 bg-white px-3 py-1.5 text-xs text-gray-700 shadow-2xs focus:border-indigo-500 focus:outline-none" onchange="loadAnalytics()">
               <option value="" data-i18n="analytics.filters.searchOperator">Search operator</option>
             </select>
           </label>
@@ -209,29 +236,29 @@
           <div id="filter-container-shift" class="grid grid-cols-2 gap-4 col-span-1 md:col-span-2 lg:col-span-1">
             <label class="block text-sm font-medium text-gray-700">
               <span data-i18n="analytics.filters.shiftStart">Shift start</span>
-              <input id="analyticsShiftStart" type="time" class="mt-2 w-full rounded-xl border border-gray-200 bg-white px-3 py-2 text-sm text-gray-700" onchange="handleAnalyticsShiftChange()">
+              <input id="analyticsShiftStart" type="time" class="mt-2 w-full rounded-xl border border-gray-200 bg-white px-3 py-1.5 text-xs text-gray-700 shadow-2xs focus:border-indigo-500 focus:outline-none" onchange="handleAnalyticsShiftChange()">
             </label>
             <label class="block text-sm font-medium text-gray-700">
               <span data-i18n="analytics.filters.shiftEnd">Shift end</span>
-              <input id="analyticsShiftEnd" type="time" class="mt-2 w-full rounded-xl border border-gray-200 bg-white px-3 py-2 text-sm text-gray-700" onchange="handleAnalyticsShiftChange()">
+              <input id="analyticsShiftEnd" type="time" class="mt-2 w-full rounded-xl border border-gray-200 bg-white px-3 py-1.5 text-xs text-gray-700 shadow-2xs focus:border-indigo-500 focus:outline-none" onchange="handleAnalyticsShiftChange()">
             </label>
           </div>
         </div>
 
         <div class="mt-4 flex flex-wrap items-center gap-3">
-          <button onclick="loadAnalytics()" class="inline-flex items-center gap-2 rounded-xl bg-gray-100 px-4 py-2 text-sm font-medium text-gray-700 transition hover:bg-gray-200">
+          <button onclick="loadAnalytics()" class="inline-flex items-center gap-1.5 rounded-xl bg-emerald-600 px-3.5 py-1.5 text-xs font-semibold text-white shadow-2xs transition hover:bg-emerald-700 cursor-pointer">
             <i class="ri-filter-3-line"></i>
             <span data-i18n="analytics.filters.applyFilters">Apply filters</span>
           </button>
-          <button onclick="resetAnalyticsFilters()" class="inline-flex items-center gap-2 rounded-xl border border-gray-200 bg-white px-4 py-2 text-sm font-medium text-gray-700 transition hover:bg-gray-50">
+          <button onclick="resetAnalyticsFilters()" class="inline-flex items-center gap-1.5 rounded-xl border border-gray-200 bg-white px-3.5 py-1.5 text-xs font-semibold text-gray-700 shadow-2xs transition hover:bg-gray-50 hover:text-gray-900 cursor-pointer">
             <i class="ri-restart-line"></i>
             <span data-i18n="analytics.filters.reset">Reset</span>
           </button>
-          <button onclick="resetAnalyticsShift()" class="inline-flex items-center gap-2 rounded-xl border border-gray-200 bg-white px-4 py-2 text-sm font-medium text-gray-700 transition hover:bg-gray-50">
+          <button onclick="resetAnalyticsShift()" class="inline-flex items-center gap-1.5 rounded-xl border border-gray-200 bg-white px-3.5 py-1.5 text-xs font-semibold text-gray-700 shadow-2xs transition hover:bg-gray-50 hover:text-gray-900 cursor-pointer">
             <i class="ri-time-line"></i>
             <span data-i18n="analytics.filters.resetShift">Reset shift</span>
           </button>
-          <div id="analyticsShiftSummary" class="rounded-xl border border-gray-200 bg-white px-3 py-2 text-sm text-gray-700">Shift: 08:30 to 17:00 (8.50 h)</div>
+          <div id="analyticsShiftSummary" class="rounded-xl border border-gray-200 bg-white px-3 py-1.5 text-xs text-gray-700 shadow-2xs">Shift: 08:30 to 17:00 (8.50 h)</div>
           <div id="analyticsMetaChips" class="flex flex-wrap gap-2"></div>
         </div>
       </div>
@@ -296,11 +323,7 @@
 
             <!-- Actions: Refresh & Print -->
             <div class="flex flex-wrap items-center gap-2">
-              <button type="button" onclick="loadAnalyticsProductivity()" class="flex h-9 items-center justify-center gap-1.5 rounded-xl border border-gray-200 bg-gray-50 px-3.5 py-2 text-sm font-semibold text-gray-600 hover:bg-gray-100 hover:text-gray-900 transition shadow-2xs cursor-pointer" title="更新">
-                <i class="ri-refresh-line text-base"></i>
-                <span data-i18n="analytics.refresh">更新</span>
-              </button>
-              <button type="button" onclick="printAnalyticsProductivityWhiteboard()" class="inline-flex h-9 items-center gap-1.5 rounded-xl bg-indigo-600 px-4 py-2 text-sm font-semibold text-white shadow-2xs transition hover:bg-indigo-700 cursor-pointer">
+              <button type="button" onclick="printAnalyticsProductivityWhiteboard()" class="inline-flex items-center gap-1.5 rounded-xl bg-emerald-600 px-3.5 py-1.5 text-xs font-semibold text-white shadow-2xs transition hover:bg-emerald-700 cursor-pointer">
                 <i class="ri-printer-line text-base"></i>
                 <span data-i18n="analytics.productivity.printWhiteboard">シート印刷</span>
               </button>
@@ -312,7 +335,7 @@
             <!-- Month Picker (Calendar Modal Trigger) -->
             <div class="flex items-center gap-1.5">
               <span class="text-xs font-medium text-gray-500" data-i18n="analytics.productivity.monthLabel">対象月:</span>
-              <button type="button" id="analyticsProductivityMonthBtn" onclick="openAnalyticsMonthPickerModal()" class="inline-flex items-center gap-2 rounded-xl border border-gray-200 bg-white px-3 py-1.5 text-sm font-semibold text-gray-700 shadow-2xs hover:border-indigo-400 hover:bg-gray-50/80 transition cursor-pointer">
+              <button type="button" id="analyticsProductivityMonthBtn" onclick="openAnalyticsMonthPickerModal()" class="inline-flex items-center gap-2 rounded-xl border border-gray-200 bg-white px-3 py-1.5 text-xs font-semibold text-gray-700 shadow-2xs hover:border-indigo-400 hover:bg-gray-50/80 transition cursor-pointer">
                 <i class="ri-calendar-line text-indigo-600 text-base"></i>
                 <span id="analyticsProductivityMonthDisplay">2026年9月</span>
                 <i class="ri-arrow-down-s-line text-gray-400 text-sm ml-0.5"></i>
@@ -323,16 +346,16 @@
             <!-- 設備 (Source) Selector -->
             <div class="flex items-center gap-1.5">
               <span class="text-xs font-medium text-gray-500" data-i18n="analytics.productivity.equipmentLabel">設備:</span>
-              <select id="analyticsProductivitySource" onchange="loadAnalyticsProductivity()" class="rounded-xl border border-gray-200 bg-white px-3 py-1.5 text-sm font-semibold text-gray-700 shadow-2xs focus:border-indigo-500 focus:outline-none cursor-pointer min-w-[180px]">
-                <option value="all" data-i18n="analytics.productivity.allEquipments">全ての設備</option>
+              <select id="analyticsProductivitySource" onchange="loadAnalyticsProductivity()" class="rounded-xl border border-gray-200 bg-white px-3 py-1.5 text-xs font-semibold text-gray-700 shadow-2xs focus:border-indigo-500 focus:outline-none cursor-pointer min-w-[180px]">
+                <option value="all" data-i18n="analytics.productivity.allEquipments">全設備</option>
               </select>
             </div>
 
             <!-- 作業者 (Operator) Selector -->
             <div class="flex items-center gap-1.5">
               <span class="text-xs font-medium text-gray-500" data-i18n="analytics.productivity.filterWorker">作業者:</span>
-              <select id="analyticsProductivityOperator" onchange="loadAnalyticsProductivity()" class="rounded-xl border border-gray-200 bg-white px-3 py-1.5 text-sm font-semibold text-gray-700 shadow-2xs focus:border-indigo-500 focus:outline-none cursor-pointer min-w-[150px]">
-                <option value="all" data-i18n="analytics.productivity.allWorkers">全ての作業者</option>
+              <select id="analyticsProductivityOperator" onchange="loadAnalyticsProductivity()" class="rounded-xl border border-gray-200 bg-white px-3 py-1.5 text-xs font-semibold text-gray-700 shadow-2xs focus:border-indigo-500 focus:outline-none cursor-pointer min-w-[150px]">
+                <option value="all" data-i18n="analytics.productivity.allWorkers">全作業者</option>
               </select>
             </div>
           </div>
@@ -496,7 +519,8 @@
           <h3 class="text-lg font-semibold text-gray-900" data-i18n="analytics.machineTrend.title">Machine Time Trend</h3>
           <p class="mt-1 text-sm text-gray-500" data-i18n="analytics.machineTrend.description">Trend of efficiency, producing time, idle time, and trouble over the selected period.</p>
         </div>
-        <div id="analyticsMachineTrendChart" class="h-[400px] w-full px-2 py-4"></div>
+        <div id="analyticsMachineTrendChart" class="h-[400px] w-full px-2 py-4 cursor-pointer"></div>
+        <p class="px-6 pb-4 -mt-2 text-xs text-gray-400" data-i18n="analytics.machineTrend.clickHint">Click a bar to see why.</p>
       </section>
 
       <div class="grid grid-cols-1 gap-6 2xl:grid-cols-[minmax(0,1.5fr)_minmax(320px,1fr)]">
@@ -746,7 +770,7 @@
               <!-- Month A (Target) -->
               <div class="flex items-center gap-1.5">
                 <span class="text-xs font-medium text-gray-500" data-i18n="analytics.mom.targetLabel">Target:</span>
-                <button type="button" id="analyticsMoMMonthABtn" onclick="openAnalyticsMonthPickerModal('analyticsMoMMonthA')" class="inline-flex items-center gap-2 rounded-xl border border-gray-200 bg-white px-3 py-1.5 text-sm font-semibold text-gray-700 shadow-2xs hover:border-indigo-400 hover:bg-gray-50/80 transition cursor-pointer">
+                <button type="button" id="analyticsMoMMonthABtn" onclick="openAnalyticsMonthPickerModal('analyticsMoMMonthA')" class="inline-flex items-center gap-2 rounded-xl border border-gray-200 bg-white px-3 py-1.5 text-xs font-semibold text-gray-700 shadow-2xs hover:border-indigo-400 hover:bg-gray-50/80 transition cursor-pointer">
                   <i class="ri-calendar-line text-indigo-600 text-base"></i>
                   <span id="analyticsMoMMonthADisplay">2026年9月 (当月)</span>
                   <i class="ri-arrow-down-s-line text-gray-400 text-sm ml-0.5"></i>
@@ -762,7 +786,7 @@
               <!-- Month B (Baseline) -->
               <div class="flex items-center gap-1.5">
                 <span class="text-xs font-medium text-gray-500" data-i18n="analytics.mom.baselineLabel">vs Baseline:</span>
-                <button type="button" id="analyticsMoMMonthBBtn" onclick="openAnalyticsMonthPickerModal('analyticsMoMMonthB')" class="inline-flex items-center gap-2 rounded-xl border border-gray-200 bg-white px-3 py-1.5 text-sm font-semibold text-gray-700 shadow-2xs hover:border-indigo-400 hover:bg-gray-50/80 transition cursor-pointer">
+                <button type="button" id="analyticsMoMMonthBBtn" onclick="openAnalyticsMonthPickerModal('analyticsMoMMonthB')" class="inline-flex items-center gap-2 rounded-xl border border-gray-200 bg-white px-3 py-1.5 text-xs font-semibold text-gray-700 shadow-2xs hover:border-indigo-400 hover:bg-gray-50/80 transition cursor-pointer">
                   <i class="ri-calendar-line text-indigo-600 text-base"></i>
                   <span id="analyticsMoMMonthBDisplay">2026年8月 (前月)</span>
                   <i class="ri-arrow-down-s-line text-gray-400 text-sm ml-0.5"></i>
@@ -800,7 +824,7 @@
               <!-- Machines Sub-Tab Filter -->
               <div id="analyticsMoMFilterContainerMachines" class="flex items-center gap-2">
                 <span class="text-xs font-medium text-gray-500" data-i18n="analytics.mom.filterMachine">Machine:</span>
-                <select id="analyticsMoMMachineSelect" onchange="handleAnalyticsMoMFilterChange()" class="rounded-xl border border-gray-200 bg-white px-3 py-1.5 text-sm font-semibold text-gray-700 shadow-2xs focus:border-indigo-500 focus:outline-none cursor-pointer">
+                <select id="analyticsMoMMachineSelect" onchange="handleAnalyticsMoMFilterChange()" class="rounded-xl border border-gray-200 bg-white px-3 py-1.5 text-xs font-semibold text-gray-700 shadow-2xs focus:border-indigo-500 focus:outline-none cursor-pointer">
                   <option value="all" data-i18n="analytics.mom.allMachinesOption">All Machines (Fleet Average)</option>
                 </select>
               </div>
@@ -809,13 +833,13 @@
               <div id="analyticsMoMFilterContainerProducts" class="hidden flex flex-wrap items-center gap-3">
                 <div class="flex items-center gap-2">
                   <span class="text-xs font-medium text-gray-500" data-i18n="analytics.mom.filterProduct">Product / Hinban:</span>
-                  <select id="analyticsMoMProductSelect" onchange="handleAnalyticsMoMFilterChange()" class="rounded-xl border border-gray-200 bg-white px-3 py-1.5 text-sm font-semibold text-gray-700 shadow-2xs focus:border-indigo-500 focus:outline-none cursor-pointer max-w-[260px]">
+                  <select id="analyticsMoMProductSelect" onchange="handleAnalyticsMoMFilterChange()" class="rounded-xl border border-gray-200 bg-white px-3 py-1.5 text-xs font-semibold text-gray-700 shadow-2xs focus:border-indigo-500 focus:outline-none cursor-pointer max-w-[260px]">
                     <option value="" data-i18n="analytics.mom.allProductsOption">All Products</option>
                   </select>
                 </div>
                 <div class="flex items-center gap-2">
                   <span class="text-xs font-medium text-gray-500" data-i18n="analytics.mom.filterDirection">Direction:</span>
-                  <select id="analyticsMoMProductLhRh" onchange="handleAnalyticsMoMFilterChange()" class="rounded-xl border border-gray-200 bg-white px-3 py-1.5 text-sm font-semibold text-gray-700 shadow-2xs focus:border-indigo-500 focus:outline-none cursor-pointer">
+                  <select id="analyticsMoMProductLhRh" onchange="handleAnalyticsMoMFilterChange()" class="rounded-xl border border-gray-200 bg-white px-3 py-1.5 text-xs font-semibold text-gray-700 shadow-2xs focus:border-indigo-500 focus:outline-none cursor-pointer">
                     <option value="all" data-i18n="analytics.mom.allDirectionsOption">All Directions</option>
                     <option value="LH">LH</option>
                     <option value="RH">RH</option>
@@ -826,7 +850,7 @@
               <!-- Workers Sub-Tab Filter -->
               <div id="analyticsMoMFilterContainerWorkers" class="hidden flex flex-wrap items-center gap-2">
                 <span class="text-xs font-medium text-gray-500" data-i18n="analytics.mom.filterWorker">Worker / Operator:</span>
-                <select id="analyticsMoMWorkerSelect" onchange="handleAnalyticsMoMFilterChange()" class="rounded-xl border border-gray-200 bg-white px-3 py-1.5 text-sm font-semibold text-gray-700 shadow-2xs focus:border-indigo-500 focus:outline-none cursor-pointer">
+                <select id="analyticsMoMWorkerSelect" onchange="handleAnalyticsMoMFilterChange()" class="rounded-xl border border-gray-200 bg-white px-3 py-1.5 text-xs font-semibold text-gray-700 shadow-2xs focus:border-indigo-500 focus:outline-none cursor-pointer">
                   <option value="" data-i18n="analytics.mom.allWorkersOption">All Workers (Team Average)</option>
                 </select>
               </div>
@@ -854,7 +878,7 @@
               <div class="inline-flex rounded-xl border border-gray-200 bg-white p-1 shadow-2xs" id="analyticsMoMChartModeButtons">
                 <button type="button" id="analyticsMoMModeCumulative" onclick="setAnalyticsMoMChartMode('cumulative')" class="rounded-lg px-3 py-1 text-xs font-semibold bg-indigo-50 text-indigo-600 transition cursor-pointer shadow-2xs" data-i18n="analytics.mom.modeCumulative">Cumulative Pace</button>
                 <button type="button" id="analyticsMoMModeDaily" onclick="setAnalyticsMoMChartMode('daily')" class="rounded-lg px-3 py-1 text-xs font-medium text-gray-600 hover:text-gray-900 transition cursor-pointer" data-i18n="analytics.mom.modeDaily">Daily Output</button>
-                <button type="button" id="analyticsMoMModeRate" onclick="setAnalyticsMoMChartMode('rate')" class="rounded-lg px-3 py-1 text-xs font-medium text-gray-600 hover:text-gray-900 transition cursor-pointer">Efficiency %</button>
+                <button type="button" id="analyticsMoMModeRate" onclick="setAnalyticsMoMChartMode('rate')" class="rounded-lg px-3 py-1 text-xs font-medium text-gray-600 hover:text-gray-900 transition cursor-pointer" data-i18n="analytics.mom.modeRateEfficiency">Efficiency %</button>
               </div>
             </div>
             <div id="analyticsMoMTrajectoryChart" class="h-[320px] w-full"></div>
@@ -918,28 +942,28 @@
         
         <div class="overflow-x-auto rounded-xl border border-gray-200">
           <table class="w-full text-left text-sm text-gray-600">
-            <thead class="bg-gray-50 text-xs font-semibold text-gray-700">
+            <thead class="bg-gray-50 text-xs font-semibold text-gray-600">
               <tr>
-                <th class="px-4 py-3 border-b cursor-pointer hover:bg-gray-100 transition" onclick="sortWorkerComparison('worker')">
-                  <div class="flex items-center gap-1">Worker <i id="sortIcon-worker" class="ri-arrow-up-down-line text-gray-400"></i></div>
+                <th class="px-3 py-2 border-b whitespace-nowrap cursor-pointer hover:bg-gray-100 transition" onclick="sortWorkerComparison('worker')">
+                  <div class="flex items-center gap-1"><span data-i18n="analytics.workerCompare.colWorker">Worker</span> <i id="sortIcon-worker" class="ri-arrow-up-down-line text-gray-400"></i></div>
                 </th>
-                <th class="px-4 py-3 border-b cursor-pointer hover:bg-gray-100 transition" onclick="sortWorkerComparison('score')">
-                  <div class="flex items-center gap-1">Efficiency Score <i id="sortIcon-score" class="ri-arrow-up-down-line text-gray-400"></i></div>
+                <th class="px-3 py-2 border-b whitespace-nowrap cursor-pointer hover:bg-gray-100 transition" onclick="sortWorkerComparison('score')">
+                  <div class="flex items-center gap-1"><span data-i18n="analytics.workerCompare.colScore">Efficiency Score</span> <i id="sortIcon-score" class="ri-arrow-up-down-line text-gray-400"></i></div>
                 </th>
-                <th class="px-4 py-3 border-b cursor-pointer hover:bg-gray-100 transition" onclick="sortWorkerComparison('output')">
-                  <div class="flex items-center gap-1">Total Output <i id="sortIcon-output" class="ri-arrow-up-down-line text-gray-400"></i></div>
+                <th class="px-3 py-2 border-b whitespace-nowrap cursor-pointer hover:bg-gray-100 transition" onclick="sortWorkerComparison('output')">
+                  <div class="flex items-center gap-1"><span data-i18n="analytics.workerCompare.colOutput">Total Output</span> <i id="sortIcon-output" class="ri-arrow-up-down-line text-gray-400"></i></div>
                 </th>
-                <th class="px-4 py-3 border-b cursor-pointer hover:bg-gray-100 transition" onclick="sortWorkerComparison('defects')">
-                  <div class="flex items-center gap-1">Defects <i id="sortIcon-defects" class="ri-arrow-up-down-line text-gray-400"></i></div>
+                <th class="px-3 py-2 border-b whitespace-nowrap cursor-pointer hover:bg-gray-100 transition" onclick="sortWorkerComparison('defects')">
+                  <div class="flex items-center gap-1"><span data-i18n="analytics.workerCompare.colDefects">Defects</span> <i id="sortIcon-defects" class="ri-arrow-up-down-line text-gray-400"></i></div>
                 </th>
-                <th class="px-4 py-3 border-b cursor-pointer hover:bg-gray-100 transition" onclick="sortWorkerComparison('workingTime')">
-                  <div class="flex items-center gap-1">Working Time <i id="sortIcon-workingTime" class="ri-arrow-up-down-line text-gray-400"></i></div>
+                <th class="px-3 py-2 border-b whitespace-nowrap cursor-pointer hover:bg-gray-100 transition" onclick="sortWorkerComparison('workingTime')">
+                  <div class="flex items-center gap-1"><span data-i18n="analytics.workerCompare.colWorkingTime">Working Time</span> <i id="sortIcon-workingTime" class="ri-arrow-up-down-line text-gray-400"></i></div>
                 </th>
-                <th class="px-4 py-3 border-b cursor-pointer hover:bg-gray-100 transition" onclick="sortWorkerComparison('breakTime')">
-                  <div class="flex items-center gap-1">Break Time <i id="sortIcon-breakTime" class="ri-arrow-up-down-line text-gray-400"></i></div>
+                <th class="px-3 py-2 border-b whitespace-nowrap cursor-pointer hover:bg-gray-100 transition" onclick="sortWorkerComparison('breakTime')">
+                  <div class="flex items-center gap-1"><span data-i18n="analytics.workerCompare.colBreakTime">Break Time</span> <i id="sortIcon-breakTime" class="ri-arrow-up-down-line text-gray-400"></i></div>
                 </th>
-                <th class="px-4 py-3 border-b cursor-pointer hover:bg-gray-100 transition" onclick="sortWorkerComparison('troubleTime')">
-                  <div class="flex items-center gap-1">Trouble Time <i id="sortIcon-troubleTime" class="ri-arrow-up-down-line text-gray-400"></i></div>
+                <th class="px-3 py-2 border-b whitespace-nowrap cursor-pointer hover:bg-gray-100 transition" onclick="sortWorkerComparison('troubleTime')">
+                  <div class="flex items-center gap-1"><span data-i18n="analytics.workerCompare.colTroubleTime">Trouble Time</span> <i id="sortIcon-troubleTime" class="ri-arrow-up-down-line text-gray-400"></i></div>
                 </th>
               </tr>
             </thead>

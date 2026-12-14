@@ -46,6 +46,11 @@ body {
   font-feature-settings: "palt" 1;
 }
 
+/* Table headers: semibold everywhere (browsers default th to bold); classes like font-bold still win */
+table th {
+  font-weight: 600;
+}
+
 /* Tabular numbers for clean vertical alignment in all tables and stats */
 .tabular-nums,
 table td,
@@ -423,16 +428,16 @@ table td input[type="checkbox"] {
     box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.12), 0 10px 10px -5px rgba(0, 0, 0, 0.04), 0 0 0 1px rgba(0, 0, 0, 0.05);
   }
 
-  /* Logo container */
+  /* Logo container: same 4rem height as the top header (md:h-16) so their bottom
+     borders form one continuous line — also while the sidebar is hovered/expanded */
   #sidebarLogoContainer {
     height: 4rem;
     padding: 0.5rem 0.25rem;
-    transition: height 0.25s cubic-bezier(0.4, 0, 0.2, 1), padding 0.25s ease;
+    transition: padding 0.25s ease;
   }
 
   #sidebar:hover #sidebarLogoContainer {
-    height: 6rem;
-    padding: 1rem;
+    padding: 0.375rem 1rem;
   }
 
   /* Logo scaling */
@@ -444,7 +449,7 @@ table td input[type="checkbox"] {
   }
 
   #sidebar:hover #sidebarLogo {
-    height: 4rem; /* 64px = h-16 (exact same size as before!) */
+    height: 3rem; /* largest that fits the 4rem box */
   }
 
   /* Nav Links in mini rail: centered icon when collapsed, left aligned with gap when hovered */

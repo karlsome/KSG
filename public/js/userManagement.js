@@ -32,13 +32,15 @@ let userQueryState = {
 
 // Listen for language changes
 window.addEventListener('languageChanged', () => {
-  // Re-render current user table with translated labels
-  renderUserTable(allUsers, userQueryState);
+  // Re-render current user table with translated labels (only while the page is open)
+  if (document.getElementById('userTableContainer')) renderUserTable(allUsers, userQueryState);
   // Update page title if it exists
   const titleEl = document.getElementById('userManagementTitle');
   if (titleEl) {
     titleEl.textContent = t('userManagement.title');
   }
+  const subtitleEl = document.getElementById('userManagementSubtitle');
+  if (subtitleEl) subtitleEl.textContent = t('userManagement.subtitle');
 });
 
 // Load roles from the database
@@ -371,84 +373,84 @@ function showCreateUserForm() {
   const container = document.getElementById("userTableContainer");
 
   const formHTML = `
-    <div class="bg-white border border-gray-200 rounded-xl shadow-sm p-6 mb-6">
+    <div class="bg-white border border-gray-100 rounded-2xl shadow-xs p-6 mb-6">
       <div class="flex items-center gap-2 mb-4">
-        <i class="ri-user-add-line text-lg text-blue-600"></i>
-        <h3 class="text-xl font-semibold text-gray-900">${t('userManagement.createNewUser')}</h3>
+        <i class="ri-user-add-line text-lg text-indigo-600"></i>
+        <h3 class="text-base font-semibold text-gray-900">${t('userManagement.createNewUser')}</h3>
       </div>
       <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6">
         <div class="space-y-1">
           <label class="block text-sm font-medium text-gray-700">${t('userManagement.lastName')}</label>
-          <input type="text" id="newLastName" placeholder="${t('userManagement.lastName')}" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-colors" />
+          <input type="text" id="newLastName" placeholder="${t('userManagement.lastName')}" class="w-full rounded-xl border border-gray-200 bg-white px-3 py-1.5 text-xs text-gray-700 shadow-2xs focus:border-indigo-500 focus:outline-none" />
         </div>
         <div class="space-y-1">
           <label class="block text-sm font-medium text-gray-700">${t('userManagement.email')}</label>
-          <input type="email" id="newEmail" placeholder="${t('userManagement.email')}" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-colors" />
+          <input type="email" id="newEmail" placeholder="${t('userManagement.email')}" class="w-full rounded-xl border border-gray-200 bg-white px-3 py-1.5 text-xs text-gray-700 shadow-2xs focus:border-indigo-500 focus:outline-none" />
         </div>
         <div class="space-y-1">
           <label class="block text-sm font-medium text-gray-700">${t('userManagement.username')}</label>
-          <input type="text" id="newUsername" placeholder="${t('userManagement.username')}" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-colors" />
+          <input type="text" id="newUsername" placeholder="${t('userManagement.username')}" class="w-full rounded-xl border border-gray-200 bg-white px-3 py-1.5 text-xs text-gray-700 shadow-2xs focus:border-indigo-500 focus:outline-none" />
         </div>
         <div class="space-y-1">
           <label class="block text-sm font-medium text-gray-700">${t('userManagement.password')}</label>
-          <input type="password" id="newPassword" placeholder="${t('userManagement.password')}" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-colors" />
+          <input type="password" id="newPassword" placeholder="${t('userManagement.password')}" class="w-full rounded-xl border border-gray-200 bg-white px-3 py-1.5 text-xs text-gray-700 shadow-2xs focus:border-indigo-500 focus:outline-none" />
         </div>
         <div class="space-y-1">
           <label class="block text-sm font-medium text-gray-700">${t('userManagement.role')}</label>
-          <select id="newRole" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 bg-white transition-colors">
+          <select id="newRole" class="w-full rounded-xl border border-gray-200 bg-white px-3 py-1.5 text-xs text-gray-700 shadow-2xs focus:border-indigo-500 focus:outline-none">
             <option value="">${t('userManagement.selectRole')}</option>
             ${availableRoles.map(r => `<option value="${r}">${r}</option>`).join("")}
           </select>
         </div>
         <div class="space-y-1">
           <label class="block text-sm font-medium text-gray-700">${t('userManagement.division')}</label>
-          <select id="newDivision" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 bg-white transition-colors ${availableDepartments.length === 0 ? 'border-red-500' : ''}">
+          <select id="newDivision" class="w-full rounded-xl border border-gray-200 bg-white px-3 py-1.5 text-xs text-gray-700 shadow-2xs focus:border-indigo-500 focus:outline-none ${availableDepartments.length === 0 ? 'border-red-500' : ''}">
             <option value="">${availableDepartments.length > 0 ? t('userManagement.selectDepartment') : t('userManagement.noDepartmentData')}</option>
             ${availableDepartments.map(d => `<option value="${d}">${d}</option>`).join("")}
           </select>
         </div>
         <div class="space-y-1">
           <label class="block text-sm font-medium text-gray-700">${t('userManagement.section')}</label>
-          <select id="newSection" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 bg-white transition-colors ${availableSections.length === 0 ? 'border-red-500' : ''}">
+          <select id="newSection" class="w-full rounded-xl border border-gray-200 bg-white px-3 py-1.5 text-xs text-gray-700 shadow-2xs focus:border-indigo-500 focus:outline-none ${availableSections.length === 0 ? 'border-red-500' : ''}">
             <option value="">${availableSections.length > 0 ? t('userManagement.selectSection') : t('userManagement.noSectionData')}</option>
             ${availableSections.map(s => `<option value="${s}">${s}</option>`).join("")}
           </select>
         </div>
         <div class="space-y-1">
           <label class="block text-sm font-medium text-gray-700">${t('userManagement.enable')}</label>
-          <select id="newEnable" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 bg-white transition-colors">
+          <select id="newEnable" class="w-full rounded-xl border border-gray-200 bg-white px-3 py-1.5 text-xs text-gray-700 shadow-2xs focus:border-indigo-500 focus:outline-none">
             <option value="enabled">${t('userManagement.enabled')}</option>
             <option value="disabled">${t('userManagement.disabled')}</option>
           </select>
         </div>
         <div class="space-y-1">
           <label class="block text-sm font-medium text-gray-700">${t('userManagement.factory')} ${t('userManagement.factoryMultiSelect')}</label>
-          <div id="userFactoryTags" class="w-full px-3 py-2 border border-gray-300 rounded-lg bg-white min-h-[42px] mb-2"></div>
-          <select id="newFactory" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 bg-white transition-colors ${availableFactories.length === 0 ? 'border-red-500' : ''}">
+          <div id="userFactoryTags" class="w-full rounded-xl border border-gray-200 bg-white px-3 py-1.5 min-h-[34px] mb-2"></div>
+          <select id="newFactory" class="w-full rounded-xl border border-gray-200 bg-white px-3 py-1.5 text-xs text-gray-700 shadow-2xs focus:border-indigo-500 focus:outline-none ${availableFactories.length === 0 ? 'border-red-500' : ''}">
             <option value="">${availableFactories.length > 0 ? t('userManagement.addFactory') : t('userManagement.noFactoryData')}</option>
             ${availableFactories.map(f => `<option value="${f}">${f}</option>`).join("")}
           </select>
         </div>
         <div class="space-y-1">
           <label class="block text-sm font-medium text-gray-700">${t('userManagement.equipment')} ${t('userManagement.equipmentMultiSelect')}</label>
-          <div id="userEquipmentTags" class="w-full px-3 py-2 border border-gray-300 rounded-lg bg-white min-h-[42px] mb-2"></div>
-          <select id="newEquipment" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 bg-white transition-colors ${availableEquipment.length === 0 ? 'border-red-500' : ''}">
+          <div id="userEquipmentTags" class="w-full rounded-xl border border-gray-200 bg-white px-3 py-1.5 min-h-[34px] mb-2"></div>
+          <select id="newEquipment" class="w-full rounded-xl border border-gray-200 bg-white px-3 py-1.5 text-xs text-gray-700 shadow-2xs focus:border-indigo-500 focus:outline-none ${availableEquipment.length === 0 ? 'border-red-500' : ''}">
             <option value="">${availableEquipment.length > 0 ? t('userManagement.addEquipment') : t('userManagement.noEquipmentData')}</option>
             ${availableEquipment.map(e => `<option value="${e}">${e}</option>`).join("")}
           </select>
         </div>
         <div class="space-y-1">
           <label class="block text-sm font-medium text-gray-700">${t('userManagement.userID')}</label>
-          <input type="text" id="newUserID" placeholder="${t('userManagement.userID')}" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-colors" />
+          <input type="text" id="newUserID" placeholder="${t('userManagement.userID')}" class="w-full rounded-xl border border-gray-200 bg-white px-3 py-1.5 text-xs text-gray-700 shadow-2xs focus:border-indigo-500 focus:outline-none" />
         </div>
       </div>
       <div class="flex gap-3">
-        <button class="inline-flex items-center px-4 py-2 bg-emerald-600 text-white rounded-lg hover:bg-emerald-700 transition-colors" onclick="submitNewUser()">
-          <i class="ri-check-line mr-2"></i>
+        <button class="inline-flex items-center gap-1.5 rounded-xl bg-emerald-600 px-3.5 py-1.5 text-xs font-semibold text-white shadow-2xs transition hover:bg-emerald-700 cursor-pointer" onclick="submitNewUser()">
+          <i class="ri-check-line text-sm"></i>
           ${t('userManagement.save')}
         </button>
-        <button class="inline-flex items-center px-4 py-2 bg-gray-100 text-gray-700 rounded-lg hover:bg-gray-200 transition-colors" onclick="loadUsers()">
-          <i class="ri-close-line mr-2"></i>
+        <button class="inline-flex items-center gap-1.5 rounded-xl border border-gray-200 bg-white px-3.5 py-1.5 text-xs font-semibold text-gray-700 shadow-2xs transition hover:bg-gray-50 hover:text-gray-900 cursor-pointer" onclick="loadUsers()">
+          <i class="ri-close-line text-sm"></i>
           ${t('userManagement.cancel')}
         </button>
       </div>
@@ -726,68 +728,67 @@ function renderUserTable(users, paginationState = userQueryState) {
   const equipmentFilterOptions = availableEquipment.map(e => `<option value="${e}" ${userQueryState.filterEquipment === e ? 'selected' : ''}>${e}</option>`).join('');
   
   const tableHTML = `
-    <div class="mb-4 flex flex-wrap items-center gap-3">
-      <button class="inline-flex items-center px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors" onclick="showCreateUserForm()">
-        <i class="ri-user-add-line mr-2"></i>
-        ${t('userManagement.createNewUser')}
+    <div class="mb-4 flex flex-wrap items-center justify-between gap-3">
+      <span class="text-xs text-gray-500">${t('userManagement.usersCount').replace('{count}', `<span class="font-semibold text-gray-900">${totalCount}</span>`)}</span>
+      <button class="inline-flex items-center gap-1.5 rounded-xl bg-emerald-600 px-3.5 py-1.5 text-xs font-semibold text-white shadow-2xs transition hover:bg-emerald-700 cursor-pointer" onclick="showCreateUserForm()">
+        <i class="ri-user-add-line text-sm"></i><span>${t('userManagement.createNewUser')}</span>
       </button>
-      <span class="text-sm text-gray-600">${totalCount} users</span>
     </div>
 
-    <div class="bg-gray-50 border border-gray-200 rounded-lg p-4 mb-4">
+    <div class="rounded-2xl border border-gray-100 bg-gray-50/60 p-4 mb-4">
       <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-3">
         <div>
           <label class="block text-xs font-medium text-gray-600 mb-1">${t('common.search')}</label>
-          <input id="userSearchInput" type="text" value="${userQueryState.search || ''}" placeholder="${t('common.search')}" class="w-full px-3 py-2 border border-gray-300 rounded-lg bg-white" />
+          <input id="userSearchInput" type="text" value="${userQueryState.search || ''}" placeholder="${t('common.search')}" class="w-full rounded-xl border border-gray-200 bg-white px-3 py-1.5 text-xs text-gray-700 shadow-2xs focus:border-indigo-500 focus:outline-none" />
         </div>
         <div>
           <label class="block text-xs font-medium text-gray-600 mb-1">${t('userManagement.role')}</label>
-          <select id="userFilterRole" class="w-full px-3 py-2 border border-gray-300 rounded-lg bg-white">
-            <option value="">All</option>
+          <select id="userFilterRole" class="w-full rounded-xl border border-gray-200 bg-white px-3 py-1.5 text-xs text-gray-700 shadow-2xs focus:border-indigo-500 focus:outline-none">
+            <option value="">${t('userManagement.allOption')}</option>
             ${roleFilterOptions}
           </select>
         </div>
         <div>
           <label class="block text-xs font-medium text-gray-600 mb-1">${t('userManagement.division')}</label>
-          <select id="userFilterDivision" class="w-full px-3 py-2 border border-gray-300 rounded-lg bg-white">
-            <option value="">All</option>
+          <select id="userFilterDivision" class="w-full rounded-xl border border-gray-200 bg-white px-3 py-1.5 text-xs text-gray-700 shadow-2xs focus:border-indigo-500 focus:outline-none">
+            <option value="">${t('userManagement.allOption')}</option>
             ${divisionFilterOptions}
           </select>
         </div>
         <div>
           <label class="block text-xs font-medium text-gray-600 mb-1">${t('userManagement.section')}</label>
-          <select id="userFilterSection" class="w-full px-3 py-2 border border-gray-300 rounded-lg bg-white">
-            <option value="">All</option>
+          <select id="userFilterSection" class="w-full rounded-xl border border-gray-200 bg-white px-3 py-1.5 text-xs text-gray-700 shadow-2xs focus:border-indigo-500 focus:outline-none">
+            <option value="">${t('userManagement.allOption')}</option>
             ${sectionFilterOptions}
           </select>
         </div>
         <div>
           <label class="block text-xs font-medium text-gray-600 mb-1">${t('userManagement.enable')}</label>
-          <select id="userFilterEnable" class="w-full px-3 py-2 border border-gray-300 rounded-lg bg-white">
-            <option value="">All</option>
+          <select id="userFilterEnable" class="w-full rounded-xl border border-gray-200 bg-white px-3 py-1.5 text-xs text-gray-700 shadow-2xs focus:border-indigo-500 focus:outline-none">
+            <option value="">${t('userManagement.allOption')}</option>
             <option value="enabled" ${userQueryState.filterEnable === 'enabled' ? 'selected' : ''}>${t('userManagement.enabled')}</option>
             <option value="disabled" ${userQueryState.filterEnable === 'disabled' ? 'selected' : ''}>${t('userManagement.disabled')}</option>
           </select>
         </div>
         <div>
           <label class="block text-xs font-medium text-gray-600 mb-1">${t('userManagement.factory')}</label>
-          <select id="userFilterFactory" class="w-full px-3 py-2 border border-gray-300 rounded-lg bg-white">
-            <option value="">All</option>
+          <select id="userFilterFactory" class="w-full rounded-xl border border-gray-200 bg-white px-3 py-1.5 text-xs text-gray-700 shadow-2xs focus:border-indigo-500 focus:outline-none">
+            <option value="">${t('userManagement.allOption')}</option>
             ${factoryFilterOptions}
           </select>
         </div>
         <div>
           <label class="block text-xs font-medium text-gray-600 mb-1">${t('userManagement.equipment')}</label>
-          <select id="userFilterEquipment" class="w-full px-3 py-2 border border-gray-300 rounded-lg bg-white">
-            <option value="">All</option>
+          <select id="userFilterEquipment" class="w-full rounded-xl border border-gray-200 bg-white px-3 py-1.5 text-xs text-gray-700 shadow-2xs focus:border-indigo-500 focus:outline-none">
+            <option value="">${t('userManagement.allOption')}</option>
             ${equipmentFilterOptions}
           </select>
         </div>
       </div>
 
       <div class="flex flex-wrap items-center gap-2 mt-3">
-        <button class="px-3 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 text-sm" onclick="applyUserFilters()">Apply</button>
-        <button class="px-3 py-2 bg-gray-200 text-gray-700 rounded-lg hover:bg-gray-300 text-sm" onclick="resetUserFilters()">Reset</button>
+        <button class="inline-flex items-center gap-1.5 rounded-xl bg-emerald-600 px-3.5 py-1.5 text-xs font-semibold text-white shadow-2xs transition hover:bg-emerald-700 cursor-pointer" onclick="applyUserFilters()"><i class="ri-filter-3-line text-sm"></i><span>${t('userManagement.applyFilters')}</span></button>
+        <button class="inline-flex items-center gap-1.5 rounded-xl border border-gray-200 bg-white px-3.5 py-1.5 text-xs font-semibold text-gray-700 shadow-2xs transition hover:bg-gray-50 hover:text-gray-900 cursor-pointer" onclick="resetUserFilters()"><i class="ri-restart-line text-sm"></i><span>${t('userManagement.resetFilters')}</span></button>
       </div>
     </div>
 
@@ -813,7 +814,7 @@ function renderUserTable(users, paginationState = userQueryState) {
         <tbody class="divide-y divide-gray-50 bg-white text-gray-700">
           ${users.length === 0 ? `
             <tr>
-              <td class="px-3 py-8 text-center text-xs font-medium text-gray-400" colspan="12">No users found</td>
+              <td class="px-3 py-8 text-center text-xs font-medium text-gray-400" colspan="12">${t('userManagement.noUsersFound')}</td>
             </tr>
           ` : users.map(u => `
             <tr class="hover:bg-gray-50/70 transition" id="userRow-${u._id}">
@@ -877,7 +878,7 @@ function renderUserTable(users, paginationState = userQueryState) {
                               : '<span class="text-gray-400">-</span>';
                           })()}
                         </div>`
-                      : `<input class="border border-gray-200 p-1 rounded-lg text-xs w-full bg-white focus:border-indigo-500 focus:outline-none" value="${u[h] || ""}" disabled data-field="${h}" user-id="${u._id}" />`
+                      : `<input class="border border-gray-200 p-1 rounded-lg text-xs w-full ${h === 'email' ? 'min-w-[180px]' : 'min-w-[96px]'} bg-white focus:border-indigo-500 focus:outline-none" value="${u[h] || ""}" disabled data-field="${h}" user-id="${u._id}" />`
                   }
                 </td>
               `).join("")}
@@ -893,20 +894,20 @@ function renderUserTable(users, paginationState = userQueryState) {
     </div>
 
     <div class="mt-4 flex flex-wrap items-center justify-between gap-3">
-      <div class="text-sm text-gray-600">Showing ${startIndex}-${endIndex} of ${totalCount}</div>
+      <div class="text-xs text-gray-500">${t('userManagement.showingRange').replace('{start}', startIndex).replace('{end}', endIndex).replace('{total}', totalCount)}</div>
       <div class="flex items-center gap-2">
         <div class="flex items-center gap-2 mr-2">
-          <label for="userPageSize" class="text-sm text-gray-600">Rows</label>
-          <select id="userPageSize" class="px-2 py-1.5 border border-gray-300 rounded bg-white text-sm" onchange="changeUserPageSize(this.value)">
+          <label for="userPageSize" class="text-xs text-gray-500">${t('userManagement.rowsPerPage')}</label>
+          <select id="userPageSize" class="rounded-xl border border-gray-200 bg-white px-3 py-1.5 text-xs text-gray-700 shadow-2xs focus:border-indigo-500 focus:outline-none" onchange="changeUserPageSize(this.value)">
             <option value="10" ${pageSize === 10 ? 'selected' : ''}>10</option>
             <option value="25" ${pageSize === 25 ? 'selected' : ''}>25</option>
             <option value="50" ${pageSize === 50 ? 'selected' : ''}>50</option>
             <option value="100" ${pageSize === 100 ? 'selected' : ''}>100</option>
           </select>
         </div>
-        <button class="px-3 py-1.5 border rounded ${currentPage <= 1 ? 'opacity-50 cursor-not-allowed' : 'hover:bg-gray-50'}" ${currentPage <= 1 ? 'disabled' : ''} onclick="goToUserPage(${currentPage - 1})">Prev</button>
-        <span class="text-sm text-gray-700">Page ${currentPage} / ${totalPages}</span>
-        <button class="px-3 py-1.5 border rounded ${currentPage >= totalPages ? 'opacity-50 cursor-not-allowed' : 'hover:bg-gray-50'}" ${currentPage >= totalPages ? 'disabled' : ''} onclick="goToUserPage(${currentPage + 1})">Next</button>
+        <button class="inline-flex items-center gap-1 rounded-xl border border-gray-200 bg-white px-3 py-1.5 text-xs font-semibold text-gray-700 shadow-2xs ${currentPage <= 1 ? 'opacity-50 cursor-not-allowed' : 'hover:bg-gray-50'}" ${currentPage <= 1 ? 'disabled' : ''} onclick="goToUserPage(${currentPage - 1})"><i class="ri-arrow-left-s-line"></i>${t('userManagement.prevPage')}</button>
+        <span class="text-xs text-gray-700">${t('userManagement.pageOf').replace('{page}', currentPage).replace('{total}', totalPages)}</span>
+        <button class="inline-flex items-center gap-1 rounded-xl border border-gray-200 bg-white px-3 py-1.5 text-xs font-semibold text-gray-700 shadow-2xs ${currentPage >= totalPages ? 'opacity-50 cursor-not-allowed' : 'hover:bg-gray-50'}" ${currentPage >= totalPages ? 'disabled' : ''} onclick="goToUserPage(${currentPage + 1})">${t('userManagement.nextPage')}<i class="ri-arrow-right-s-line"></i></button>
       </div>
     </div>
   `;
@@ -1046,11 +1047,11 @@ function removeUserEquipmentTag(equipment) {
               <div class="space-y-4">
                 <div>
                   <label class="block text-sm font-medium text-gray-700 mb-1">${t('userManagement.newPassword')}</label>
-                  <input type="password" id="resetPasswordNew" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-orange-500 focus:border-orange-500" placeholder="${t('userManagement.newPassword')}" />
+                  <input type="password" id="resetPasswordNew" class="w-full rounded-xl border border-gray-200 bg-white px-3 py-1.5 text-xs text-gray-700 shadow-2xs focus:border-indigo-500 focus:outline-none" placeholder="${t('userManagement.newPassword')}" />
                 </div>
                 <div>
                   <label class="block text-sm font-medium text-gray-700 mb-1">${t('userManagement.confirmPassword')}</label>
-                  <input type="password" id="resetPasswordConfirm" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-orange-500 focus:border-orange-500" placeholder="${t('userManagement.confirmPassword')}" />
+                  <input type="password" id="resetPasswordConfirm" class="w-full rounded-xl border border-gray-200 bg-white px-3 py-1.5 text-xs text-gray-700 shadow-2xs focus:border-indigo-500 focus:outline-none" placeholder="${t('userManagement.confirmPassword')}" />
                 </div>
               </div>
               <div class="flex gap-3 mt-6">
