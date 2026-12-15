@@ -8890,6 +8890,56 @@ app.get('/api/deviceInfo/:deviceId/opcua-data', async (req, res) => {
     }
 });
 
+// Device script status for freyaAdmin2 Customer Management.
+// freya_deviceStatus: one doc per device + script path (what it runs now).
+// freya_changeLog: an entry whenever the reported script fingerprint changes.
+const KSG_GITHUB_REPO = 'karlsome/KSG';
+
+async function recordDeviceScriptStatus(db, uniqueId, script) {
+    if (!script || typeof script !== 'object' || !script.path) return;
+    const blobSha = /^[0-9a-f]{40}$/i.test(String(script.blobSha || '')) ? String(script.blobSha).toLowerCase() : null;
+    const now = new Date();
+    const key = { uniqueId, repo: KSG_GITHUB_REPO, path: String(script.path) };
+    const statusCol = db.collection('freya_deviceStatus');
+    const previous = await statusCol.findOne(key, { projection: { blobSha: 1 } });
+
+    await statusCol.updateOne(key, {
+        $set: {
+            ...key,
+            blobSha,
+            hostname: script.hostname ? String(script.hostname).slice(0, 120) : null,
+            ip: script.ip ? String(script.ip).slice(0, 60) : null,
+            lastSeen: now,
+        },
+        $setOnInsert: { firstSeen: now },
+    }, { upsert: true });
+
+    if (blobSha && previous?.blobSha !== blobSha) {
+        await db.collection('freya_changeLog').insertOne({
+            type: 'version',
+            source: 'device',
+            target: { kind: 'device', uniqueId },
+            summary: previous?.blobSha ? 'Script changed on device' : 'Script first reported by device',
+            changes: [{ field: script.path, from: previous?.blobSha || null, to: blobSha }],
+            repo: KSG_GITHUB_REPO,
+            by: { username: uniqueId, role: 'device' },
+            at: now,
+            comments: [],
+        });
+    }
+}
+
+// GET /api/version - which commit this server runs (Render sets RENDER_GIT_COMMIT)
+const SERVER_STARTED_AT = new Date().toISOString();
+app.get('/api/version', (req, res) => {
+    res.json({
+        repo: KSG_GITHUB_REPO,
+        commit: process.env.RENDER_GIT_COMMIT || null,
+        branch: process.env.RENDER_GIT_BRANCH || null,
+        startedAt: SERVER_STARTED_AT,
+    });
+});
+
 // POST /api/opcua/heartbeat - Update Raspberry Pi heartbeat
 app.post('/api/opcua/heartbeat', validateRaspberryPi, async (req, res) => {
     try {
@@ -8906,6 +8956,14 @@ app.post('/api/opcua/heartbeat', validateRaspberryPi, async (req, res) => {
                 }
             }
         );
+
+        // Script version report (freyaAdmin2 Customer Management reads these).
+        // Never fail the heartbeat because of it.
+        try {
+            await recordDeviceScriptStatus(db, raspberryId, req.body?.script);
+        } catch (statusErr) {
+            console.error('⚠️ Could not record device script status:', statusErr.message);
+        }
         
         res.json({ success: true });
         

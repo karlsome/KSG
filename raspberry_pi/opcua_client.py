@@ -35,6 +35,36 @@ RASPBERRY_ID = "6C10F6"  # Example: Change to your device's uniqueId
 # API Configuration
 #API_BASE_URL = "http://192.168.24.46:3000"  # Change if using different server
 API_BASE_URL = "https://ksg.freyaaccess.com"
+
+# Per-Pi values can live in device_config.json next to this script, e.g.
+#   {"raspberry_id": "6C10F6", "api_base_url": "https://ksg.freyaaccess.com"}
+# Then this file stays identical on every Pi (same as GitHub), so the
+# admin page can tell which version it runs and an updater can replace it.
+DEVICE_CONFIG_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)), "device_config.json")
+try:
+    with open(DEVICE_CONFIG_PATH, "r", encoding="utf-8") as _f:
+        _device_config = json.load(_f)
+    RASPBERRY_ID = str(_device_config.get("raspberry_id") or RASPBERRY_ID).strip()
+    API_BASE_URL = str(_device_config.get("api_base_url") or API_BASE_URL).strip().rstrip("/")
+except FileNotFoundError:
+    pass
+except Exception as _e:
+    print(f"device_config.json could not be read, using built-in values: {_e}")
+
+# Script identity reported in every heartbeat: path in the KSG GitHub repo and
+# the git blob SHA of this file's bytes (same hash GitHub shows for the file).
+SCRIPT_REPO_PATH = "raspberry_pi/opcua_client.py"
+
+def _git_blob_sha(path):
+    import hashlib
+    with open(path, "rb") as fh:
+        data = fh.read()
+    return hashlib.sha1(b"blob " + str(len(data)).encode() + b"\0" + data).hexdigest()
+
+try:
+    SCRIPT_BLOB_SHA = _git_blob_sha(os.path.abspath(__file__))
+except Exception:
+    SCRIPT_BLOB_SHA = None
 CONFIG_ENDPOINT = f"{API_BASE_URL}/api/opcua/config/{RASPBERRY_ID}"
 DATA_ENDPOINT = f"{API_BASE_URL}/api/opcua/data"
 HEARTBEAT_ENDPOINT = f"{API_BASE_URL}/api/opcua/heartbeat"
@@ -1009,7 +1039,13 @@ def _send_heartbeat_request(status):
     payload = {
         'raspberryId': RASPBERRY_ID,
         'status': status,
-        'timestamp': datetime.utcnow().isoformat() + 'Z'
+        'timestamp': datetime.utcnow().isoformat() + 'Z',
+        'script': {
+            'path': SCRIPT_REPO_PATH,
+            'blobSha': SCRIPT_BLOB_SHA,
+            'hostname': socket.gethostname(),
+            'ip': get_local_ip(),
+        },
     }
     
     response = requests.post(HEARTBEAT_ENDPOINT, json=payload, headers=headers, timeout=5)
